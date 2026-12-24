@@ -1,0 +1,295 @@
+<UserControl x:Class="RemoteView.App.Views.Modals.ImportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:RemoteView.App.Controls"
+             xmlns:res="clr-namespace:RemoteView.App.Resources"
+             xmlns:vm="clr-namespace:RemoteView.App.ViewModels.Modals"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ImportViewModel}">
+  <!--
+    Import (CM-09, CM-10; M). One body per step: source (two choice cards) · busy (ring or progress bar, the modal's
+    [취소] stops it) · master password · preview (four counts, where to, skipped items and warnings) · done · failed.
+    The footer buttons follow the step (ImportViewModel.OnStepChanged).
+  -->
+  <Grid>
+
+    <!-- 원본 선택 -->
+    <StackPanel Visibility="{Binding Step, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static vm:ImportStep.Source}}">
+      <controls:KeepAllText Style="{StaticResource RV.WrapCaption}" Text="{x:Static res:Strings.Import_SourceHint}" />
+      <Button x:Name="MremoteNgChoice" Margin="{StaticResource RV.Gap.Top.L}" Style="{StaticResource RV.Button.Choice}" Command="{Binding ChooseMremoteNgCommand}"
+              controls:ModalFocus.IsInitial="True"
+              AutomationProperties.Name="{x:Static res:Strings.Import_SourceMremoteNg}"
+              AutomationProperties.AutomationId="Modal.Import.Source.MremoteNg">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <ui:SymbolIcon VerticalAlignment="Center" FontSize="{StaticResource RV.Size.StatusGlyph}"
+                         Foreground="{DynamicResource RV.Color.Accent}" Symbol="DocumentDatabase24" />
+          <StackPanel Grid.Column="1" Margin="{StaticResource RV.Gap.Left.L}" VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource RV.Type.BodyStrong}" Text="{x:Static res:Strings.Import_SourceMremoteNg}" />
+            <controls:KeepAllText Margin="{StaticResource RV.Gap.Top.XS}" Style="{StaticResource RV.WrapCaption}"
+                                  Text="{x:Static res:Strings.Import_SourceMremoteNgHint}" />
+          </StackPanel>
+          <ui:SymbolIcon Grid.Column="2" Margin="{StaticResource RV.Gap.Left.L}" VerticalAlignment="Center" FontSize="{StaticResource RV.Size.Icon}"
+                         Foreground="{DynamicResource RV.Color.TextSecondary}" Symbol="ChevronRight16" />
+        </Grid>
+      </Button>
+      <Button Margin="{StaticResource RV.Gap.Top.S}" Style="{StaticResource RV.Button.Choice}" Command="{Binding ChooseRdpFilesCommand}"
+              AutomationProperties.Name="{x:Static res:Strings.Import_SourceRdp}"
+              AutomationProperties.AutomationId="Modal.Import.Source.Rdp">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <ui:SymbolIcon VerticalAlignment="Center" FontSize="{StaticResource RV.Size.StatusGlyph}"
+                         Foreground="{DynamicResource RV.Color.Accent}" Symbol="DocumentOnePage24" />
+          <StackPanel Grid.Column="1" Margin="{StaticResource RV.Gap.Left.L}" VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource RV.Type.BodyStrong}" Text="{x:Static res:Strings.Import_SourceRdp}" />
+            <controls:KeepAllText Margin="{StaticResource RV.Gap.Top.XS}" Style="{StaticResource RV.WrapCaption}"
+                                  Text="{x:Static res:Strings.Import_SourceRdpHint}" />
+          </StackPanel>
+          <ui:SymbolIcon Grid.Column="2" Margin="{StaticResource RV.Gap.Left.L}" VerticalAlignment="Center" FontSize="{StaticResource RV.Size.Icon}"
+                         Foreground="{DynamicResource RV.Color.TextSecondary}" Symbol="ChevronRight16" />
+        </Grid>
+      </Button>
+    </StackPanel>
+
+    <!-- 읽는 중 · 암호를 푸는 중 · 가져오는 중 -->
+    <StackPanel MaxWidth="{StaticResource RV.Size.StatusScreenWidth}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+      <Grid Height="{StaticResource RV.Size.StatusGlyph}" HorizontalAlignment="Center">
+        <ui:ProgressRing Width="{StaticResource RV.Size.ProgressRing}" Height="{StaticResource RV.Size.ProgressRing}" IsIndeterminate="True"
+                         Visibility="{Binding IsProgressDeterminate, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+      </Grid>
+      <!--
+        The keyboard focus rests on the title while the modal is busy (not on [취소]: a habitual Enter must not cancel;
+        Esc still does). Not a control, so no focus ring — and no Tab stop either (a stop without a ring would look like a
+        lost focus): only the code puts the focus here; Tab moves on to the footer.
+      -->
+      <TextBlock x:Name="BusyTitle" Margin="{StaticResource RV.Gap.Top.L}" HorizontalAlignment="Center" Style="{StaticResource RV.Type.Subtitle}"
+                 Text="{Binding BusyTitle}" TextAlignment="Center"
+                 Focusable="True" FocusVisualStyle="{x:Null}" KeyboardNavigation.IsTabStop="False" controls:ModalFocus.IsInitial="True"
+                 AutomationProperties.AutomationId="Modal.Import.BusyTitle" />
+      <ProgressBar Width="{StaticResource RV.Size.ProgressBarWidth}" Margin="{StaticResource RV.Gap.Top.M}"
+                   Maximum="{Binding ProgressTotal}" Value="{Binding ProgressDone, Mode=OneWay}"
+                   Visibility="{Binding IsProgressDeterminate, Converter={StaticResource BoolToVisibility}}"
+                   AutomationProperties.AutomationId="Modal.Import.Progress"
+                   AutomationProperties.Name="{Binding BusyTitle}" />
+      <TextBlock Margin="{StaticResource RV.Gap.Top.S}" HorizontalAlignment="Center" Style="{StaticResource RV.Type.Caption}"
+                 Text="{Binding BusyDetail}" TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                 AutomationProperties.AutomationId="Modal.Import.BusyDetail" />
+    </StackPanel>
+
+    <!-- 마스터 암호 -->
+    <StackPanel Visibility="{Binding ShowsPasswordForm, Converter={StaticResource BoolToVisibility}}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <ui:SymbolIcon VerticalAlignment="Top" FontSize="{StaticResource RV.Size.StatusGlyph}"
+                       Foreground="{DynamicResource RV.Color.Accent}" Symbol="LockClosed24" />
+        <StackPanel Grid.Column="1" Margin="{StaticResource RV.Gap.Left.L}">
+          <TextBlock Style="{StaticResource RV.Type.Subtitle}" Text="{x:Static res:Strings.Import_PasswordTitle}" />
+          <controls:KeepAllText Margin="{StaticResource RV.Gap.Top.XS}" Style="{StaticResource RV.WrapCaption}"
+                                Text="{x:Static res:Strings.Import_PasswordHint}" />
+        </StackPanel>
+      </Grid>
+
+      <StackPanel Margin="{StaticResource RV.Gap.Top.XL}">
+        <controls:FormField Margin="0" Label="{x:Static res:Strings.Import_PasswordLabel}">
+          <ui:PasswordBox x:Name="MasterPasswordBox" Password="{Binding MasterPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          IsEnabled="{Binding CanEditPassword}" controls:ModalFocus.IsInitial="True"
+                          AutomationProperties.Name="{x:Static res:Strings.Import_PasswordLabel}"
+                          AutomationProperties.AutomationId="Modal.Import.MasterPassword" />
+        </controls:FormField>
+        <controls:KeepAllText Style="{StaticResource RV.FormError}" Text="{Binding PasswordError}"
+                              Visibility="{Binding PasswordError, Converter={StaticResource NotEmptyToVisibility}}"
+                              AutomationProperties.AutomationId="Modal.Import.PasswordError" />
+        <StackPanel Margin="{StaticResource RV.Gap.Top.S}" Orientation="Horizontal"
+                    Visibility="{Binding Step, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static vm:ImportStep.Unlocking}}">
+          <ui:ProgressRing Width="{StaticResource RV.Size.Icon}" Height="{StaticResource RV.Size.Icon}" IsIndeterminate="True" />
+          <!-- The focus rests here while the password is checked (like the busy title: no ring, no Tab stop). -->
+          <TextBlock x:Name="CheckingText" Margin="{StaticResource RV.Gap.Left.S}" VerticalAlignment="Center" Style="{StaticResource RV.Type.Caption}"
+                     Text="{x:Static res:Strings.Import_PasswordChecking}" Focusable="True" FocusVisualStyle="{x:Null}"
+                     KeyboardNavigation.IsTabStop="False"
+                     AutomationProperties.AutomationId="Modal.Import.Checking" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+
+    <!-- 미리 보기 -->
+    <Grid Visibility="{Binding Step, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static vm:ImportStep.Preview}}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <!-- Counts: connections (with folders), passwords, skipped, warnings. -->
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Border Margin="{StaticResource RV.Tile.Gap}" Style="{StaticResource RV.Card}" Padding="{StaticResource RV.Tile.Padding}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource RV.Type.Caption}" Text="{x:Static res:Strings.Import_SummaryConnections}" />
+            <TextBlock Style="{StaticResource RV.Type.Title}" Text="{Binding SummaryConnections}"
+                       AutomationProperties.AutomationId="Modal.Import.Summary.Connections" />
+            <TextBlock Style="{StaticResource RV.Type.Caption}" Text="{Binding SummaryFolders}" TextTrimming="CharacterEllipsis"
+                       AutomationProperties.AutomationId="Modal.Import.Summary.Folders" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Margin="{StaticResource RV.Tile.Gap}" Style="{StaticResource RV.Card}" Padding="{StaticResource RV.Tile.Padding}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource RV.Type.Caption}" Text="{x:Static res:Strings.Import_SummarySecrets}" />
+            <TextBlock Style="{StaticResource RV.Type.Title}" Text="{Binding SummarySecrets}"
+                       AutomationProperties.AutomationId="Modal.Import.Summary.Secrets" />
+            <TextBlock Style="{StaticResource RV.Type.Caption}" Text="{x:Static res:Strings.Import_SummarySecretsHint}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Margin="{StaticResource RV.Tile.Gap}" Style="{StaticResource RV.Card}" Padding="{StaticResource RV.Tile.Padding}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource RV.Type.Caption}" Text="{x:Static res:Strings.Import_SummarySkipped}" />
+            <TextBlock Style="{StaticResource RV.Type.Title}" Text="{Binding SummarySkipped}"
+                       AutomationProperties.AutomationId="Modal.Import.Summary.Skipped" />
+            <TextBlock Style="{StaticResource RV.Type.Caption}" Text="{x:Static res:Strings.Import_SummarySkippedHint}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="3" Style="{StaticResource RV.Card}" Padding="{StaticResource RV.Tile.Padding}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource RV.Type.Caption}" Text="{x:Static res:Strings.Import_SummaryWarnings}" />
+            <TextBlock Style="{StaticResource RV.Type.Title}" Text="{Binding SummaryWarnings}"
+                       AutomationProperties.AutomationId="Modal.Import.Summary.Warnings" />
+            <TextBlock Style="{StaticResource RV.Type.Caption}" Text="{x:Static res:Strings.Import_SummaryWarningsHint}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Where to (D4) -->
+      <StackPanel Grid.Row="1" Margin="{StaticResource RV.Gap.Top.L}" Orientation="Horizontal">
+        <TextBlock Margin="{StaticResource RV.Gap.Right.M}" VerticalAlignment="Center" Style="{StaticResource RV.Type.Body}"
+                   Text="{x:Static res:Strings.Import_Destination}" />
+        <!-- The chosen one is the first focus when the modal opens at the preview. -->
+        <RadioButton x:Name="NewFolderOption" GroupName="ImportDestination" Style="{StaticResource RV.Radio}" VerticalAlignment="Center"
+                     Content="{Binding NewFolderLabel}" IsChecked="{Binding ToNewFolder}"
+                     controls:ModalFocus.IsInitial="{Binding IsChecked, RelativeSource={RelativeSource Self}}"
+                     AutomationProperties.AutomationId="Modal.Import.Destination.NewFolder" />
+        <RadioButton x:Name="TopLevelOption" GroupName="ImportDestination" Style="{StaticResource RV.Radio}" VerticalAlignment="Center"
+                     Content="{x:Static res:Strings.Import_DestinationTopLevel}" IsChecked="{Binding ToTopLevel}"
+                     controls:ModalFocus.IsInitial="{Binding IsChecked, RelativeSource={RelativeSource Self}}"
+                     AutomationProperties.AutomationId="Modal.Import.Destination.TopLevel" />
+      </StackPanel>
+
+      <!-- Skipped items and warnings -->
+      <Grid Grid.Row="2" Margin="{StaticResource RV.Gap.Top.L}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Style="{StaticResource RV.Type.BodyStrong}" Text="{x:Static res:Strings.Import_Issues}" />
+        <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource RV.Type.Caption}" Text="{Binding IssuesCount}"
+                   Visibility="{Binding HasIssues, Converter={StaticResource BoolToVisibility}}" />
+      </Grid>
+      <Grid Grid.Row="3" Margin="{StaticResource RV.Gap.Top.S}">
+        <!-- A large file can skip or warn about thousands of items: rows are virtualized and their containers reused. -->
+        <ListBox Style="{StaticResource RV.List}" ItemsSource="{Binding Issues}" VirtualizingPanel.VirtualizationMode="Recycling"
+                 Visibility="{Binding HasIssues, Converter={StaticResource BoolToVisibility}}"
+                 AutomationProperties.AutomationId="Modal.Import.Issues"
+                 AutomationProperties.Name="{x:Static res:Strings.Import_Issues}">
+          <ListBox.ItemContainerStyle>
+            <Style BasedOn="{StaticResource RV.ListRow}" TargetType="ListBoxItem">
+              <Setter Property="Padding" Value="{StaticResource RV.IssueRow.Padding}" />
+              <Setter Property="AutomationProperties.Name" Value="{Binding AutomationName}" />
+            </Style>
+          </ListBox.ItemContainerStyle>
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="{x:Type vm:ImportIssueRow}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ui:SymbolIcon x:Name="Glyph" Margin="{StaticResource RV.Gap.Top.XS}" VerticalAlignment="Top" FontSize="{StaticResource RV.Size.Icon}"
+                               Foreground="{DynamicResource RV.Color.Status.Connecting}" Symbol="Warning16" />
+                <StackPanel Grid.Column="1" Margin="{StaticResource RV.Gap.Left.M}">
+                  <TextBlock Style="{StaticResource RV.Type.Body}" Text="{Binding Path}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Style="{StaticResource RV.Type.Caption}" Text="{Binding Reason}" TextTrimming="CharacterEllipsis"
+                             ToolTip="{Binding Reason}" ToolTipService.InitialShowDelay="{StaticResource RV.ToolTip.Delay}" />
+                </StackPanel>
+              </Grid>
+              <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsSkipped}" Value="True">
+                  <Setter TargetName="Glyph" Property="Symbol" Value="SubtractCircle16" />
+                  <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource RV.Color.TextSecondary}" />
+                </DataTrigger>
+              </DataTemplate.Triggers>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal"
+                    Visibility="{Binding HasIssues, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+          <ui:SymbolIcon VerticalAlignment="Center" FontSize="{StaticResource RV.Size.Icon}"
+                         Foreground="{DynamicResource RV.Color.Status.Connected}" Symbol="CheckmarkCircle20" />
+          <TextBlock Margin="{StaticResource RV.Gap.Left.S}" VerticalAlignment="Center" Style="{StaticResource RV.Type.Caption}"
+                     Text="{x:Static res:Strings.Import_NoIssues}" AutomationProperties.AutomationId="Modal.Import.NoIssues" />
+        </StackPanel>
+      </Grid>
+
+      <!-- Notes: nothing to import; mRemoteNG's visual effects are not taken over. -->
+      <StackPanel Grid.Row="4" Margin="{StaticResource RV.Gap.Top.M}">
+        <controls:KeepAllText Style="{StaticResource RV.FormError}" Margin="0" Text="{x:Static res:Strings.Import_NothingToImport}"
+                              Visibility="{Binding HasNothingToImport, Converter={StaticResource BoolToVisibility}}"
+                              AutomationProperties.AutomationId="Modal.Import.NothingToImport" />
+        <controls:KeepAllText Style="{StaticResource RV.WrapCaption}" Text="{x:Static res:Strings.Import_VisualEffectsNote}"
+                              Visibility="{Binding ShowsVisualEffectsNote, Converter={StaticResource BoolToVisibility}}" />
+      </StackPanel>
+    </Grid>
+
+    <!-- 완료 -->
+    <StackPanel MaxWidth="{StaticResource RV.Size.StatusScreenWidth}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Visibility="{Binding Step, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static vm:ImportStep.Done}}">
+      <ui:SymbolIcon HorizontalAlignment="Center" FontSize="{StaticResource RV.Size.StatusGlyph}" Filled="True"
+                     Foreground="{DynamicResource RV.Color.Status.Connected}" Symbol="CheckmarkCircle24" />
+      <TextBlock Margin="{StaticResource RV.Gap.Top.L}" HorizontalAlignment="Center" Style="{StaticResource RV.Type.Subtitle}"
+                 Text="{x:Static res:Strings.Import_DoneTitle}" AutomationProperties.AutomationId="Modal.Import.DoneTitle" />
+      <controls:KeepAllText Margin="{StaticResource RV.Gap.Top.S}" HorizontalAlignment="Center" TextAlignment="Center"
+                            Text="{Binding ResultMessage}"
+                            TextElement.FontSize="{StaticResource RV.FontSize.Body}"
+                            TextElement.Foreground="{DynamicResource RV.Color.TextPrimary}"
+                            AutomationProperties.AutomationId="Modal.Import.Result" />
+      <controls:KeepAllText Margin="{StaticResource RV.Gap.Top.XS}" HorizontalAlignment="Center" TextAlignment="Center"
+                            Style="{StaticResource RV.WrapCaption}" Text="{Binding ResultDetail}"
+                            Visibility="{Binding ResultDetail, Converter={StaticResource NotEmptyToVisibility}}" />
+    </StackPanel>
+
+    <!-- 실패 -->
+    <StackPanel MaxWidth="{StaticResource RV.Size.StatusScreenWidth}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Visibility="{Binding Step, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static vm:ImportStep.Failed}}">
+      <ui:SymbolIcon HorizontalAlignment="Center" FontSize="{StaticResource RV.Size.StatusGlyph}" Filled="True"
+                     Foreground="{DynamicResource RV.Color.Status.Error}" Symbol="ErrorCircle24" />
+      <TextBlock Margin="{StaticResource RV.Gap.Top.L}" HorizontalAlignment="Center" Style="{StaticResource RV.Type.Subtitle}"
+                 Text="{x:Static res:Strings.Import_FailedTitle}" />
+      <controls:KeepAllText Margin="{StaticResource RV.Gap.Top.S}" HorizontalAlignment="Center" TextAlignment="Center"
+                            Text="{Binding ErrorMessage}"
+                            TextElement.FontSize="{StaticResource RV.FontSize.Body}"
+                            TextElement.Foreground="{DynamicResource RV.Color.TextPrimary}"
+                            AutomationProperties.AutomationId="Modal.Import.Error" />
+      <TextBlock Margin="{StaticResource RV.Gap.Top.XS}" HorizontalAlignment="Center" Style="{StaticResource RV.Type.Caption}"
+                 Text="{Binding FileLabel}" TextTrimming="CharacterEllipsis" />
+    </StackPanel>
+  </Grid>
+</UserControl>

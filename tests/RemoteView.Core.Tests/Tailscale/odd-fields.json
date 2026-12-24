@@ -1,0 +1,69 @@
+{
+  "BackendState": 6,
+  "Self": [
+    "not",
+    "an",
+    "object"
+  ],
+  "CurrentTailnet": {
+    "MagicDNSEnabled": "yes"
+  },
+  "Peer": {
+    "nodekey:00000000000000000000000000000000000000000000000000000000000000a1": {
+      "HostName": "RV-TEST-ODD",
+      "DNSName": "RV-TEST-ODD.Tailnet-Test.TS.NET.",
+      "OS": "windows",
+      "TailscaleIPs": [
+        "100.64.1",
+        "100.128.0.1",
+        "10.0.0.1",
+        "fd7a:115c:a1e1::1",
+        "not-an-ip",
+        42,
+        null,
+        "fd7a:115c:a1e0::20",
+        "100.64.0.20",
+        "100.64.0.20",
+        " 100.64.0.21",
+        "[fd7a:115c:a1e0::22]",
+        "fd7a:115c:a1e0::23%1",
+        "0x64.64.0.1",
+        "100.064.000.024",
+        "::ffff:100.64.0.25"
+      ],
+      "Online": "true",
+      "Expired": 1,
+      "LastSeen": "yesterday"
+    },
+    "nodekey:00000000000000000000000000000000000000000000000000000000000000a2": {
+      "HostName": "rv-test-v6only",
+      "DNSName": "rv_test_v6only.tailnet-test.ts.net.",
+      "OS": "\tmacOS with a very long operating system name\u0000",
+      "TailscaleIPs": [
+        "fd7a:115c:a1e0::30"
+      ],
+      "Online": true,
+      "LastSeen": "0001-01-01T00:00:00+09:00"
+    },
+    "nodekey:00000000000000000000000000000000000000000000000000000000000000a3": "not an object",
+    "nodekey:00000000000000000000000000000000000000000000000000000000000000a4": {
+      "HostName": " \u0007 ",
+      "DNSName": "",
+      "TailscaleIPs": []
+    },
+    "nodekey:00000000000000000000000000000000000000000000000000000000000000a5": {
+      "TailscaleIPs": [
+        "100.64.0.40"
+      ],
+      "OS": 7,
+      "Online": true,
+      "ShareeNode": "true"
+    },
+    "nodekey:00000000000000000000000000000000000000000000000000000000000000a6": {
+      "HostName": "  Rv\u0007Test‮Odd\nName  ",
+      "DNSName": "rv-test-odd-name",
+      "TailscaleIPs": "100.64.0.60",
+      "Online": false
+    }
+  }
+}

@@ -1,0 +1,42 @@
+<Project>
+  <!--
+    Central package versions (docs/plans/MVP.md §3). Latest stable on nuget.org as of 2026-12-18.
+    Adding a package: it must be in the plan, and the reason goes to docs/PROGRESS.md (추가한 패키지 기록).
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup Label="App">
+    <PackageVersion Include="WPF-UI" Version="4.3.0" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Serilog" Version="4.4.2" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="11.0.1" />
+    <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
+    <!--
+      In-app Google Remote sessions (GR step 3, ADR-0006 D14): the WPF WebView2 control on the system's Evergreen WebView2
+      runtime (no browser is bundled). Only App references it, and only RemoteView.App.GoogleRemote uses its types.
+    -->
+    <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+
+  <ItemGroup Label="Test">
+    <!--
+      xunit.v3 4.x turns on Microsoft Testing Platform v2 by default, which makes the VSTest-mode
+      `dotnet test` used by scripts/verify.ps1 fail on the .NET 10 SDK. The mtp-off package is the
+      same xUnit v3 framework without MTP, so VSTest filters (Category!=UI, FullyQualifiedName~...) keep working.
+    -->
+    <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.4" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageVersion Include="FlaUI.UIA3" Version="5.0.0" />
+    <!--
+      Test-only reference implementation (MIT) for cross-checking the app's own AES-GCM (docs/plans/M4.md §4.5,
+      ADR-0004) and for writing encrypted mRemoteNG fixtures independently of the app. Never referenced by src/.
+    -->
+    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,98 @@
+<UserControl x:Class="RemoteView.App.Views.Modals.ComponentsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:RemoteView.App.Controls"
+             xmlns:res="clr-namespace:RemoteView.App.Resources"
+             xmlns:vm="clr-namespace:RemoteView.App.ViewModels.Modals"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ComponentsViewModel}">
+  <!--
+    GR-06 (S, DESIGN-SYSTEM §3.2 '구성 요소 상세'): one card, one row per component — state icon (icon and color together),
+    name, version (or "없음"), what it is for, and the official page when it is missing. The WebView2 runtime (needed) is
+    on top, the browsers and this PC's host (optional) below it (2026-12-21). The footer (modal frame) says whether Google
+    Remote opens in the app; [다시 확인] is its secondary button and keeps the modal open.
+  -->
+  <StackPanel>
+    <controls:KeepAllText Text="{x:Static res:Strings.Components_Intro}"
+                          TextElement.FontSize="{StaticResource RV.FontSize.Body}"
+                          TextElement.Foreground="{DynamicResource RV.Color.TextSecondary}"
+                          AutomationProperties.AutomationId="Modal.Components.Intro" />
+
+    <Border Margin="{StaticResource RV.Gap.Top.M}" Padding="0" Style="{StaticResource RV.Card}">
+      <ItemsControl Focusable="False" ItemsSource="{Binding Rows}" AutomationProperties.AutomationId="Modal.Components.Rows">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type vm:ComponentRow}">
+            <StackPanel>
+              <!-- A hairline between rows (not above the first one). -->
+              <Border Height="{StaticResource RV.Size.HairlineHeight}" Background="{DynamicResource RV.Color.Divider}"
+                      Visibility="{Binding RelativeSource={RelativeSource PreviousData}, Converter={StaticResource NotEmptyToVisibility}}" />
+              <Grid Margin="{StaticResource RV.Card.InfoPadding}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <ui:SymbolIcon VerticalAlignment="Center" FontSize="{StaticResource RV.Size.Icon}">
+                  <ui:SymbolIcon.Style>
+                    <Style TargetType="{x:Type ui:SymbolIcon}">
+                      <Setter Property="Symbol" Value="CheckmarkCircle16" />
+                      <Setter Property="Filled" Value="True" />
+                      <Setter Property="Foreground" Value="{DynamicResource RV.Color.Status.Connected}" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding State}" Value="{x:Static vm:ComponentRowState.Missing}">
+                          <Setter Property="Symbol" Value="ErrorCircle16" />
+                          <Setter Property="Foreground" Value="{DynamicResource RV.Color.Status.Error}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding State}" Value="{x:Static vm:ComponentRowState.Optional}">
+                          <Setter Property="Symbol" Value="Circle16" />
+                          <Setter Property="Filled" Value="False" />
+                          <Setter Property="Foreground" Value="{DynamicResource RV.Color.TextSecondary}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </ui:SymbolIcon.Style>
+                </ui:SymbolIcon>
+                <!-- The row as UI Automation sees it: the name, with the version (or "없음") as its status. -->
+                <TextBlock Grid.Column="1" Margin="{StaticResource RV.Gap.Left.S}" VerticalAlignment="Center"
+                           Style="{StaticResource RV.Type.Body}" Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                           AutomationProperties.AutomationId="{Binding AutomationId}"
+                           AutomationProperties.ItemStatus="{Binding VersionText}" />
+                <TextBlock Grid.Column="2" Margin="{StaticResource RV.Gap.Left.S}" VerticalAlignment="Center"
+                           Style="{StaticResource RV.Type.Caption}" Text="{Binding VersionText}" />
+
+                <controls:KeepAllText Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="{StaticResource RV.Gap.Left.S}"
+                                      Style="{StaticResource RV.WrapCaption}" Text="{Binding Purpose}" />
+                <ui:Button Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="{StaticResource RV.Gap.Top.XS}"
+                           HorizontalAlignment="Left" Style="{StaticResource RV.Button.Link}"
+                           Content="{Binding LinkText}"
+                           Command="{Binding DataContext.OpenDownloadCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                           CommandParameter="{Binding}"
+                           Visibility="{Binding ShowsLink, Converter={StaticResource BoolToVisibility}}"
+                           AutomationProperties.AutomationId="{Binding LinkAutomationId}"
+                           AutomationProperties.Name="{Binding LinkText}">
+                  <ui:Button.Icon>
+                    <ui:SymbolIcon Symbol="Open16" />
+                  </ui:Button.Icon>
+                </ui:Button>
+                <!-- The same gap below the link as above it (review fix n5); the link's padding lines its icon up with the text. -->
+                <controls:KeepAllText Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Margin="{StaticResource RV.LinkNote.Margin}"
+                                      Style="{StaticResource RV.WrapCaption}" Text="{Binding Note}"
+                                      Visibility="{Binding Note, Converter={StaticResource NotEmptyToVisibility}}" />
+              </Grid>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
+  </StackPanel>
+</UserControl>

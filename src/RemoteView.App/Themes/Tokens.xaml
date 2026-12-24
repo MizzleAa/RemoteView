@@ -1,0 +1,297 @@
+<!--
+  Theme-independent tokens (docs/DESIGN-SYSTEM.md §4.2–4.3): typography, spacing, shape, motion and fixed sizes.
+  Colors live in Tokens.Light.xaml / Tokens.Dark.xaml.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+  <!-- Typography -->
+  <FontFamily x:Key="RV.FontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+  <FontFamily x:Key="RV.FontFamily.Display">Segoe UI Variable Display, Segoe UI</FontFamily>
+  <sys:Double x:Key="RV.FontSize.Caption">12</sys:Double>
+  <sys:Double x:Key="RV.FontSize.Tab">13</sys:Double>
+  <sys:Double x:Key="RV.FontSize.Body">14</sys:Double>
+  <sys:Double x:Key="RV.FontSize.Subtitle">16</sys:Double>
+  <sys:Double x:Key="RV.FontSize.Title">20</sys:Double>
+
+  <Style x:Key="RV.Type.Caption" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="{StaticResource RV.FontSize.Caption}" />
+    <Setter Property="FontWeight" Value="Regular" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="Foreground" Value="{DynamicResource RV.Color.TextSecondary}" />
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource RV.Color.TextDisabled}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="RV.Type.Tab" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="{StaticResource RV.FontSize.Tab}" />
+    <Setter Property="FontWeight" Value="Regular" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="Foreground" Value="{DynamicResource RV.Color.TextPrimary}" />
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource RV.Color.TextDisabled}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="RV.Type.Body" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="{StaticResource RV.FontSize.Body}" />
+    <Setter Property="FontWeight" Value="Regular" />
+    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="Foreground" Value="{DynamicResource RV.Color.TextPrimary}" />
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource RV.Color.TextDisabled}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="RV.Type.BodySecondary" BasedOn="{StaticResource RV.Type.Body}" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource RV.Color.TextSecondary}" />
+  </Style>
+  <Style x:Key="RV.Type.BodyStrong" BasedOn="{StaticResource RV.Type.Body}" TargetType="TextBlock">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style x:Key="RV.Type.Subtitle" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource RV.FontFamily.Display}" />
+    <Setter Property="FontSize" Value="{StaticResource RV.FontSize.Subtitle}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LineHeight" Value="22" />
+    <Setter Property="Foreground" Value="{DynamicResource RV.Color.TextPrimary}" />
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource RV.Color.TextDisabled}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="RV.Type.Title" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource RV.FontFamily.Display}" />
+    <Setter Property="FontSize" Value="{StaticResource RV.FontSize.Title}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LineHeight" Value="28" />
+    <Setter Property="Foreground" Value="{DynamicResource RV.Color.TextPrimary}" />
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource RV.Color.TextDisabled}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Spacing: 4 · 8 · 12 · 16 · 24 · 32 -->
+  <sys:Double x:Key="RV.Space.XS">4</sys:Double>
+  <sys:Double x:Key="RV.Space.S">8</sys:Double>
+  <sys:Double x:Key="RV.Space.M">12</sys:Double>
+  <sys:Double x:Key="RV.Space.L">16</sys:Double>
+  <sys:Double x:Key="RV.Space.XL">24</sys:Double>
+  <sys:Double x:Key="RV.Space.XXL">32</sys:Double>
+
+  <!-- Spacing as margins/paddings (same scale). -->
+  <Thickness x:Key="RV.Inset.S">8</Thickness>
+  <Thickness x:Key="RV.Inset.L">16</Thickness>
+  <Thickness x:Key="RV.Inset.XL">24</Thickness>
+  <Thickness x:Key="RV.Gap.Top.XS">0,4,0,0</Thickness>
+  <Thickness x:Key="RV.Gap.Top.S">0,8,0,0</Thickness>
+  <Thickness x:Key="RV.Gap.Top.M">0,12,0,0</Thickness>
+  <Thickness x:Key="RV.Gap.Top.L">0,16,0,0</Thickness>
+  <Thickness x:Key="RV.Gap.Top.XL">0,24,0,0</Thickness>
+  <Thickness x:Key="RV.Gap.Top.XXL">0,32,0,0</Thickness>
+  <Thickness x:Key="RV.Gap.Left.XS">4,0,0,0</Thickness>
+  <Thickness x:Key="RV.Gap.Left.S">8,0,0,0</Thickness>
+  <Thickness x:Key="RV.Gap.Left.M">12,0,0,0</Thickness>
+  <Thickness x:Key="RV.Gap.Left.L">16,0,0,0</Thickness>
+  <Thickness x:Key="RV.Gap.Left.XL">24,0,0,0</Thickness>
+  <Thickness x:Key="RV.Gap.Right.S">0,0,8,0</Thickness>
+  <Thickness x:Key="RV.Gap.Right.M">0,0,12,0</Thickness>
+  <Thickness x:Key="RV.Gap.Bottom.XS">0,0,0,4</Thickness>
+  <Thickness x:Key="RV.Gap.Bottom.S">0,0,0,8</Thickness>
+  <Thickness x:Key="RV.Gap.Bottom.M">0,0,0,12</Thickness>
+  <Thickness x:Key="RV.Gap.Bottom.L">0,0,0,16</Thickness>
+  <Thickness x:Key="RV.Gap.Bottom.XL">0,0,0,24</Thickness>
+
+  <!-- Shape -->
+  <CornerRadius x:Key="RV.Radius.Control">4</CornerRadius>
+  <CornerRadius x:Key="RV.Radius.SidebarButton">6</CornerRadius>
+  <CornerRadius x:Key="RV.Radius.Card">8</CornerRadius>
+  <CornerRadius x:Key="RV.Radius.SessionArea">8,0,0,0</CornerRadius>
+  <CornerRadius x:Key="RV.Radius.Indicator">1.5</CornerRadius>
+  <Thickness x:Key="RV.Stroke.Hairline">1</Thickness>
+  <Thickness x:Key="RV.Stroke.Top">0,1,0,0</Thickness>
+  <Thickness x:Key="RV.Stroke.LeftTop">1,1,0,0</Thickness>
+  <Thickness x:Key="RV.Stroke.Bottom">0,0,0,1</Thickness>
+
+  <!-- Motion: Fast 80 / Normal 120 / Slow 180 ms, CubicEase EaseOut -->
+  <Duration x:Key="RV.Motion.Fast">0:0:0.08</Duration>
+  <Duration x:Key="RV.Motion.Normal">0:0:0.12</Duration>
+  <Duration x:Key="RV.Motion.Slow">0:0:0.18</Duration>
+  <CubicEase x:Key="RV.Motion.Ease" EasingMode="EaseOut" />
+
+  <!-- Fixed sizes -->
+  <GridLength x:Key="RV.Size.TitleBar">32</GridLength>
+  <sys:Double x:Key="RV.Size.TitleBarHeight">32</sys:Double>
+  <GridLength x:Key="RV.Size.Sidebar">48</GridLength>
+  <sys:Double x:Key="RV.Size.SidebarButton">36</sys:Double>
+  <sys:Double x:Key="RV.Size.SidebarSeparator">16</sys:Double>
+  <sys:Double x:Key="RV.Size.Indicator">3</sys:Double>
+  <sys:Double x:Key="RV.Size.IndicatorLength">16</sys:Double>
+  <sys:Double x:Key="RV.Size.IconLarge">20</sys:Double>
+  <sys:Double x:Key="RV.Size.Icon">16</sys:Double>
+  <sys:Double x:Key="RV.Size.IconSmall">12</sys:Double>
+  <sys:Double x:Key="RV.Size.Dot">8</sys:Double>
+  <sys:Double x:Key="RV.Size.Control">32</sys:Double>
+  <sys:Double x:Key="RV.Size.Row">32</sys:Double>
+  <sys:Double x:Key="RV.Size.NavItem">36</sys:Double>
+  <sys:Double x:Key="RV.Size.ButtonMinWidth">96</sys:Double>
+  <!-- Grid columns -->
+  <GridLength x:Key="RV.Column.EditorNav">168</GridLength>
+  <GridLength x:Key="RV.Column.SettingsNav">188</GridLength>
+  <GridLength x:Key="RV.Column.Gap">12</GridLength>
+  <GridLength x:Key="RV.Column.Port">104</GridLength>
+  <GridLength x:Key="RV.Column.Number">120</GridLength>
+  <!--
+    A numbered guide (settings '외부 접속': 준비 순서, 보안 수칙): the number (or bullet) column; the Caption number moved down
+    to the Body text's first line (line heights 16 and 20); a link under the list starts at the text column (24 less the
+    link's own padding of 6, so its icon lines up with the text).
+  -->
+  <GridLength x:Key="RV.Column.GuideNumber">24</GridLength>
+  <Thickness x:Key="RV.Guide.MarkerMargin">0,2,0,0</Thickness>
+  <Thickness x:Key="RV.Guide.LinkMargin">18,0,0,0</Thickness>
+  <sys:Double x:Key="RV.Size.EmptyStateWidth">400</sys:Double>
+  <sys:Double x:Key="RV.Size.AppIcon">16</sys:Double>
+  <sys:Double x:Key="RV.Size.AppIconLarge">48</sys:Double>
+  <sys:Double x:Key="RV.Size.TreeIndent">20</sys:Double>
+  <sys:Double x:Key="RV.Size.Chevron">10</sys:Double>
+
+  <!-- Main window (the title bar icon sits over the 48px sidebar: 16 + 16 + 16). -->
+  <sys:Double x:Key="RV.Window.Width">1280</sys:Double>
+  <sys:Double x:Key="RV.Window.Height">800</sys:Double>
+  <sys:Double x:Key="RV.Window.MinWidth">720</sys:Double>
+  <sys:Double x:Key="RV.Window.MinHeight">480</sys:Double>
+  <Thickness x:Key="RV.TitleBar.Padding">16,0,16,0</Thickness>
+
+  <!--
+    Detached session window (LY-07, DESIGN-SYSTEM §2.5): the size when no pane size is known, the minimum size, how far
+    "새 창으로 분리" opens it from the pane the session leaves, and the title bar commands (full title bar height).
+  -->
+  <sys:Double x:Key="RV.Floating.Width">1024</sys:Double>
+  <sys:Double x:Key="RV.Floating.Height">720</sys:Double>
+  <sys:Double x:Key="RV.Floating.MinWidth">480</sys:Double>
+  <sys:Double x:Key="RV.Floating.MinHeight">320</sys:Double>
+  <sys:Double x:Key="RV.Floating.CascadeOffset">32</sys:Double>
+  <sys:Double x:Key="RV.Size.TitleBarButton">40</sys:Double>
+  <Thickness x:Key="RV.Floating.CommandsMargin">0,0,4,0</Thickness>
+
+  <!-- Modal sizes: S 440×auto / M 720×640 / L 960×640 -->
+  <sys:Double x:Key="RV.Modal.S.Width">440</sys:Double>
+  <sys:Double x:Key="RV.Modal.M.Width">720</sys:Double>
+  <sys:Double x:Key="RV.Modal.M.Height">640</sys:Double>
+  <sys:Double x:Key="RV.Modal.L.Width">960</sys:Double>
+  <sys:Double x:Key="RV.Modal.L.Height">640</sys:Double>
+  <sys:Double x:Key="RV.Modal.L.MinWidth">760</sys:Double>
+  <sys:Double x:Key="RV.Modal.L.MinHeight">520</sys:Double>
+
+  <!-- Session area (DESIGN-SYSTEM §2.2–2.3): tab strip 32 (tabs 28 + 4 above), panes, splitters, status screen. -->
+  <GridLength x:Key="RV.Size.TabStrip">32</GridLength>
+  <sys:Double x:Key="RV.Size.Tab">28</sys:Double>
+  <sys:Double x:Key="RV.Size.TabMinWidth">80</sys:Double>
+  <sys:Double x:Key="RV.Size.TabMaxWidth">200</sys:Double>
+  <sys:Double x:Key="RV.Size.TabClose">20</sys:Double>
+  <sys:Double x:Key="RV.Size.TabUnderline">2</sys:Double>
+  <CornerRadius x:Key="RV.Radius.Tab">6,6,0,0</CornerRadius>
+  <Thickness x:Key="RV.Tab.Padding">10,0,4,0</Thickness>
+  <Thickness x:Key="RV.Tab.Margin">0,0,2,0</Thickness>
+  <Thickness x:Key="RV.Tab.TitleMargin">8,0,4,0</Thickness>
+  <Thickness x:Key="RV.TabStrip.Padding">8,0,8,0</Thickness>
+  <sys:Double x:Key="RV.Size.Splitter">4</sys:Double>
+  <sys:Double x:Key="RV.Size.PaneMinWidth">200</sys:Double>
+  <sys:Double x:Key="RV.Size.PaneMinHeight">140</sys:Double>
+  <Thickness x:Key="RV.Pane.EmptyInset">12</Thickness>
+  <sys:Double x:Key="RV.Size.CardRadius">8</sys:Double>
+  <sys:Double x:Key="RV.Size.DashStroke">1</sys:Double>
+  <DoubleCollection x:Key="RV.Dash">4 3</DoubleCollection>
+  <sys:Double x:Key="RV.Size.StatusScreenWidth">440</sys:Double>
+  <sys:Double x:Key="RV.Size.StatusGlyph">28</sys:Double>
+  <sys:Double x:Key="RV.Size.ProgressRing">24</sys:Double>
+
+  <!-- Layout modal: five preset tiles in one row (S modal body 392 = 5 tiles + gaps). -->
+  <sys:Double x:Key="RV.Size.LayoutTileHeight">92</sys:Double>
+  <sys:Double x:Key="RV.Size.LayoutDiagramWidth">44</sys:Double>
+  <sys:Double x:Key="RV.Size.LayoutDiagramHeight">30</sys:Double>
+  <sys:Double x:Key="RV.Size.LayoutDiagramGap">2</sys:Double>
+  <Thickness x:Key="RV.LayoutTile.Margin">4,0,4,0</Thickness>
+  <Thickness x:Key="RV.LayoutTiles.Margin">-4,0,-4,0</Thickness>
+  <Thickness x:Key="RV.LayoutTile.NumberMargin">0,4,8,2</Thickness>
+  <Thickness x:Key="RV.LayoutTile.LabelMargin">0,8,0,12</Thickness>
+
+  <!-- Session actions modal: info card and pane chips. -->
+  <GridLength x:Key="RV.Column.InfoLabel">88</GridLength>
+  <Thickness x:Key="RV.Card.InfoPadding">16,12,16,12</Thickness>
+  <Thickness x:Key="RV.Info.RowMargin">0,4,0,0</Thickness>
+  <Thickness x:Key="RV.Chip.Padding">10,0,10,0</Thickness>
+  <sys:Double x:Key="RV.Size.Chip">26</sys:Double>
+  <Thickness x:Key="RV.Divider.Margin">0,8,0,8</Thickness>
+
+  <!-- Opacity -->
+  <sys:Double x:Key="RV.Opacity.Disabled">0.4</sys:Double>
+
+  <!--
+    Tooltips (DESIGN-SYSTEM §2.1–2.2): 400 ms for buttons and list rows; tabs wait 600 ms (the pointer often crosses the
+    tab strip on its way to a session). Sidebar tooltips open to the right of the button, 8 px away.
+  -->
+  <sys:Int32 x:Key="RV.ToolTip.Delay">400</sys:Int32>
+  <sys:Int32 x:Key="RV.ToolTip.TabDelay">600</sys:Int32>
+  <sys:Double x:Key="RV.ToolTip.Offset">8</sys:Double>
+
+  <!-- Drag and drop: the band at the top and bottom edge of a list that scrolls it while an item is dragged. -->
+  <sys:Double x:Key="RV.Size.DragAutoScrollZone">24</sys:Double>
+
+  <!-- Composite layout values (all on the 4px grid). -->
+  <Thickness x:Key="RV.Modal.HeaderMargin">24,18,12,0</Thickness>
+  <Thickness x:Key="RV.Modal.BodyMargin">24,16,24,24</Thickness>
+  <Thickness x:Key="RV.Modal.FooterPadding">24,20,24,20</Thickness>
+  <Thickness x:Key="RV.Sidebar.SeparatorMargin">0,10,0,6</Thickness>
+  <Thickness x:Key="RV.Nav.ItemPadding">14,0,12,0</Thickness>
+  <Thickness x:Key="RV.Row.Padding">12,0,12,0</Thickness>
+  <Thickness x:Key="RV.Row.Margin">0,1,0,1</Thickness>
+  <Thickness x:Key="RV.Row.TrailingMargin">12,0,12,0</Thickness>
+  <Thickness x:Key="RV.Card.CaptionMargin">12,0,0,8</Thickness>
+  <Thickness x:Key="RV.Card.TightPadding">4</Thickness>
+  <Thickness x:Key="RV.KeyChip.Padding">8,1,8,1</Thickness>
+  <Thickness x:Key="RV.KeyChip.Border">1,1,1,2</Thickness>
+  <Thickness x:Key="RV.Link.Padding">6,2,6,2</Thickness>
+  <!-- A caption under a link button in a text column (components modal): the column's 8, and the link's own gap above (4). -->
+  <Thickness x:Key="RV.LinkNote.Margin">8,4,0,0</Thickness>
+  <Thickness x:Key="RV.Button.SubtlePadding">10,0,12,0</Thickness>
+  <Thickness x:Key="RV.Drop.BeforeMargin">8,-2,8,0</Thickness>
+  <Thickness x:Key="RV.Drop.AfterMargin">8,0,8,-2</Thickness>
+  <Thickness x:Key="RV.Dot.BadgeMargin">0,0,-3,-3</Thickness>
+  <Thickness x:Key="RV.Stroke.Focus">2</Thickness>
+  <Thickness x:Key="RV.Notice.Padding">12,8,12,8</Thickness>
+  <Thickness x:Key="RV.Scroll.ContentMargin">0,0,12,0</Thickness>
+  <Thickness x:Key="RV.FocusRing.Margin">-3</Thickness>
+  <sys:Double x:Key="RV.FocusRing.Radius">6</sys:Double>
+  <sys:Double x:Key="RV.FocusRing.InsetRadius">4</sys:Double>
+  <sys:Double x:Key="RV.FocusRing.Thickness">2</sys:Double>
+  <sys:Double x:Key="RV.Size.DropLine">2</sys:Double>
+  <CornerRadius x:Key="RV.Radius.DropLine">1</CornerRadius>
+  <sys:Double x:Key="RV.Size.HairlineHeight">1</sys:Double>
+  <sys:Double x:Key="RV.Scale.ModalEntrance">0.98</sys:Double>
+
+  <!-- M4 step 6: the '모두 | 최근' selector, the import modal (progress bar, summary tiles, issue rows). -->
+  <Thickness x:Key="RV.Selector.ItemPadding">12,0,12,0</Thickness>
+  <Thickness x:Key="RV.Selector.IndicatorMargin">0,0,0,0</Thickness>
+  <sys:Double x:Key="RV.Size.ProgressBarWidth">320</sys:Double>
+  <Thickness x:Key="RV.Tile.Padding">16,12,16,12</Thickness>
+  <Thickness x:Key="RV.Tile.Gap">0,0,8,0</Thickness>
+  <Thickness x:Key="RV.IssueRow.Padding">12,4,12,4</Thickness>
+
+  <!--
+    M8 'Tailscale 기기' (DESIGN-SYSTEM §3.2): a device row is two lines (name, "OS · IP") with 6 above and below; the list is
+    at most six rows high and scrolls beyond. Buttons in a centered row keep 4 on each side (8 between them).
+  -->
+  <Thickness x:Key="RV.Device.RowPadding">0,6,0,6</Thickness>
+  <sys:Double x:Key="RV.Size.DeviceListMaxHeight">300</sys:Double>
+  <Thickness x:Key="RV.Gap.Sides.XS">4,0,4,0</Thickness>
+
+</ResourceDictionary>

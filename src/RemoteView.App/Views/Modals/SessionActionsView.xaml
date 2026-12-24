@@ -1,0 +1,252 @@
+<UserControl x:Class="RemoteView.App.Views.Modals.SessionActionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:RemoteView.App.Controls"
+             xmlns:res="clr-namespace:RemoteView.App.Resources"
+             xmlns:vm="clr-namespace:RemoteView.App.ViewModels.Modals"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:SessionActionsViewModel}">
+  <!--
+    SS-07 (S): what the session is (card: name with status dot; RDP host, user, state, resolution, connected time; Google
+    Remote kind, device, state, connected time) and what can be done with it (one row per action; unavailable ones fade).
+    "다른 패널로 이동" lists the other panes (for a session of a detached window, the main window's), "새 창으로 분리" opens
+    the session in its own window (LY-07). Google Remote (DESIGN-SYSTEM §3.2) hides Ctrl+Alt+Del and full screen; a
+    browser window adds "창으로 이동" and "앱 안에서 다시 열기", an in-app session "브라우저로 열기".
+  -->
+  <StackPanel>
+    <Border Style="{StaticResource RV.Card}" Padding="{StaticResource RV.Card.InfoPadding}" AutomationProperties.AutomationId="Modal.SessionActions.Info">
+      <StackPanel>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <controls:StatusDot VerticalAlignment="Center" State="{Binding Session.State}" />
+          <TextBlock Grid.Column="1" Margin="{StaticResource RV.Gap.Left.S}" VerticalAlignment="Center" Style="{StaticResource RV.Type.BodyStrong}"
+                     Text="{Binding Session.Title}" TextTrimming="CharacterEllipsis"
+                     AutomationProperties.AutomationId="Modal.SessionActions.Name" />
+          <Border Grid.Column="2" Style="{StaticResource RV.KeyChip}"
+                  Visibility="{Binding IsSaved, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+            <TextBlock Style="{StaticResource RV.Type.Caption}" Text="{x:Static res:Strings.SessionInfo_Quick}" />
+          </Border>
+        </Grid>
+
+        <Grid Margin="{StaticResource RV.Gap.Top.S}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="{StaticResource RV.Column.InfoLabel}" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <Grid.Resources>
+            <Style x:Key="InfoLabel" BasedOn="{StaticResource RV.Type.Caption}" TargetType="TextBlock">
+              <Setter Property="Margin" Value="{StaticResource RV.Info.RowMargin}" />
+              <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="InfoValue" BasedOn="{StaticResource RV.Type.Body}" TargetType="TextBlock">
+              <Setter Property="Margin" Value="{StaticResource RV.Info.RowMargin}" />
+              <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+            <!-- Rows only one kind of session has (the other kind's rows collapse to nothing). -->
+            <Style x:Key="RdpLabel" BasedOn="{StaticResource InfoLabel}" TargetType="TextBlock">
+              <Setter Property="Visibility" Value="{Binding IsGoogleRemote, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+            </Style>
+            <Style x:Key="RdpValue" BasedOn="{StaticResource InfoValue}" TargetType="TextBlock">
+              <Setter Property="Visibility" Value="{Binding IsGoogleRemote, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+            </Style>
+            <Style x:Key="GoogleLabel" BasedOn="{StaticResource InfoLabel}" TargetType="TextBlock">
+              <Setter Property="Visibility" Value="{Binding IsGoogleRemote, Converter={StaticResource BoolToVisibility}}" />
+            </Style>
+            <Style x:Key="GoogleValue" BasedOn="{StaticResource InfoValue}" TargetType="TextBlock">
+              <Setter Property="Visibility" Value="{Binding IsGoogleRemote, Converter={StaticResource BoolToVisibility}}" />
+            </Style>
+          </Grid.Resources>
+          <TextBlock Grid.Row="0" Style="{StaticResource RdpLabel}" Text="{x:Static res:Strings.SessionInfo_Host}" />
+          <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource RdpValue}" Text="{Binding Session.Address}"
+                     AutomationProperties.AutomationId="Modal.SessionActions.Host" />
+          <TextBlock Grid.Row="1" Style="{StaticResource RdpLabel}" Text="{x:Static res:Strings.SessionInfo_User}" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource RdpValue}" Text="{Binding UserText}" />
+          <TextBlock Grid.Row="2" Style="{StaticResource GoogleLabel}" Text="{x:Static res:Strings.SessionInfo_Kind}" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource GoogleValue}" Text="{Binding KindText}"
+                     AutomationProperties.AutomationId="Modal.SessionActions.Kind" />
+          <TextBlock Grid.Row="3" Style="{StaticResource GoogleLabel}" Text="{x:Static res:Strings.SessionInfo_Device}" />
+          <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource GoogleValue}" Text="{Binding DeviceText}"
+                     AutomationProperties.AutomationId="Modal.SessionActions.Device" />
+          <TextBlock Grid.Row="4" Style="{StaticResource InfoLabel}" Text="{x:Static res:Strings.SessionInfo_State}" />
+          <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource InfoValue}" Text="{Binding Session.StateText}"
+                     AutomationProperties.AutomationId="Modal.SessionActions.State" />
+          <TextBlock Grid.Row="5" Style="{StaticResource RdpLabel}" Text="{x:Static res:Strings.SessionInfo_ResolutionLabel}" />
+          <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource RdpValue}" Text="{Binding ResolutionText}" />
+          <TextBlock Grid.Row="6" Style="{StaticResource InfoLabel}" Text="{x:Static res:Strings.SessionInfo_Connected}" />
+          <TextBlock Grid.Row="6" Grid.Column="1" Style="{StaticResource InfoValue}" Text="{Binding ConnectedText}" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Actions -->
+    <StackPanel Margin="{StaticResource RV.Gap.Top.M}" KeyboardNavigation.DirectionalNavigation="Contained">
+      <StackPanel.Resources>
+        <Style x:Key="ActionText" BasedOn="{StaticResource RV.Type.Body}" TargetType="TextBlock">
+          <Setter Property="Margin" Value="{StaticResource RV.Gap.Left.M}" />
+          <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="ActionIcon" TargetType="ui:SymbolIcon">
+          <Setter Property="FontSize" Value="{StaticResource RV.Size.IconLarge}" />
+          <Setter Property="Foreground" Value="{DynamicResource RV.Color.TextSecondary}" />
+          <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+      </StackPanel.Resources>
+
+      <Button Style="{StaticResource RV.Button.Action}" Command="{Binding ReconnectCommand}"
+              AutomationProperties.AutomationId="Modal.SessionActions.Reconnect" AutomationProperties.Name="{Binding ReconnectText}">
+        <StackPanel Orientation="Horizontal">
+          <ui:SymbolIcon Style="{StaticResource ActionIcon}" Symbol="ArrowClockwise20" />
+          <TextBlock Style="{StaticResource ActionText}" Text="{Binding ReconnectText}" />
+        </StackPanel>
+      </Button>
+      <Button Style="{StaticResource RV.Button.Action}" Command="{Binding DisconnectCommand}"
+              AutomationProperties.AutomationId="Modal.SessionActions.Disconnect" AutomationProperties.Name="{Binding DisconnectText}">
+        <StackPanel Orientation="Horizontal">
+          <ui:SymbolIcon Style="{StaticResource ActionIcon}" Symbol="PlugDisconnected20" />
+          <TextBlock Style="{StaticResource ActionText}" Text="{Binding DisconnectText}" />
+        </StackPanel>
+      </Button>
+
+      <!--
+        Google Remote (D15): the browser window to the front and back into the app (A, the emergency "브라우저로 열기"), this
+        time in a browser window (B).
+      -->
+      <Button Style="{StaticResource RV.Button.Action}" Command="{Binding BringToFrontCommand}"
+              Visibility="{Binding IsBrowserWindow, Converter={StaticResource BoolToVisibility}}"
+              AutomationProperties.AutomationId="Modal.SessionActions.BringToFront" AutomationProperties.Name="{x:Static res:Strings.SessionActions_BringToFront}">
+        <StackPanel Orientation="Horizontal">
+          <ui:SymbolIcon Style="{StaticResource ActionIcon}" Symbol="WindowArrowUp20" />
+          <TextBlock Style="{StaticResource ActionText}" Text="{x:Static res:Strings.SessionActions_BringToFront}" />
+        </StackPanel>
+      </Button>
+      <Button Style="{StaticResource RV.Button.Action}" Command="{Binding ReopenInAppCommand}"
+              Visibility="{Binding IsBrowserWindow, Converter={StaticResource BoolToVisibility}}"
+              AutomationProperties.AutomationId="Modal.SessionActions.ReopenInApp" AutomationProperties.Name="{x:Static res:Strings.SessionActions_ReopenInApp}">
+        <StackPanel Orientation="Horizontal">
+          <ui:SymbolIcon Style="{StaticResource ActionIcon}" Symbol="TabDesktopArrowClockwise20" />
+          <TextBlock Style="{StaticResource ActionText}" Text="{x:Static res:Strings.SessionActions_ReopenInApp}" />
+        </StackPanel>
+      </Button>
+      <Button Style="{StaticResource RV.Button.Action}" Command="{Binding OpenInBrowserCommand}"
+              Visibility="{Binding IsInApp, Converter={StaticResource BoolToVisibility}}"
+              AutomationProperties.AutomationId="Modal.SessionActions.OpenInBrowser" AutomationProperties.Name="{x:Static res:Strings.SessionActions_OpenInBrowser}">
+        <StackPanel Orientation="Horizontal">
+          <ui:SymbolIcon Style="{StaticResource ActionIcon}" Symbol="Open20" />
+          <TextBlock Style="{StaticResource ActionText}" Text="{x:Static res:Strings.SessionActions_OpenInBrowser}" />
+        </StackPanel>
+      </Button>
+
+      <!-- RDP only: Ctrl+Alt+Del and full screen. -->
+      <Button Style="{StaticResource RV.Button.Action}" Command="{Binding SendCtrlAltDelCommand}"
+              Visibility="{Binding IsGoogleRemote, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"
+              AutomationProperties.AutomationId="Modal.SessionActions.CtrlAltDel" AutomationProperties.Name="{x:Static res:Strings.SessionActions_CtrlAltDel}">
+        <StackPanel Orientation="Horizontal">
+          <ui:SymbolIcon Style="{StaticResource ActionIcon}" Symbol="KeyCommand20" />
+          <TextBlock Style="{StaticResource ActionText}" Text="{x:Static res:Strings.SessionActions_CtrlAltDel}" />
+        </StackPanel>
+      </Button>
+      <Button Style="{StaticResource RV.Button.Action}" Command="{Binding FullScreenCommand}"
+              Visibility="{Binding IsGoogleRemote, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"
+              AutomationProperties.AutomationId="Modal.SessionActions.FullScreen" AutomationProperties.Name="{x:Static res:Strings.SessionActions_FullScreen}">
+        <Grid>
+          <StackPanel Orientation="Horizontal">
+            <ui:SymbolIcon Style="{StaticResource ActionIcon}" Symbol="FullScreenMaximize20" />
+            <TextBlock Style="{StaticResource ActionText}" Text="{x:Static res:Strings.SessionActions_FullScreen}" />
+          </StackPanel>
+          <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource RV.Type.Caption}"
+                     Text="{x:Static res:Strings.Shortcut_FullScreen}" />
+        </Grid>
+      </Button>
+      <Button Style="{StaticResource RV.Button.Action}" Command="{Binding EditCommand}"
+              Visibility="{Binding IsSaved, Converter={StaticResource BoolToVisibility}}"
+              AutomationProperties.AutomationId="Modal.SessionActions.Edit" AutomationProperties.Name="{x:Static res:Strings.SessionActions_Edit}">
+        <StackPanel Orientation="Horizontal">
+          <ui:SymbolIcon Style="{StaticResource ActionIcon}" Symbol="Edit20" />
+          <TextBlock Style="{StaticResource ActionText}" Text="{x:Static res:Strings.SessionActions_Edit}" />
+        </StackPanel>
+      </Button>
+      <Button Style="{StaticResource RV.Button.Action}" Command="{Binding SaveCommand}"
+              Visibility="{Binding IsSaved, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"
+              AutomationProperties.AutomationId="Modal.SessionActions.Save" AutomationProperties.Name="{x:Static res:Strings.SessionActions_Save}">
+        <StackPanel Orientation="Horizontal">
+          <ui:SymbolIcon Style="{StaticResource ActionIcon}" Symbol="Save20" />
+          <TextBlock Style="{StaticResource ActionText}" Text="{x:Static res:Strings.SessionActions_Save}" />
+        </StackPanel>
+      </Button>
+
+      <!-- Move: the other panes as chips (or why it is not possible). -->
+      <Grid MinHeight="{StaticResource RV.Size.Row}" Margin="{StaticResource RV.Row.Margin}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Margin="{StaticResource RV.Row.Padding}" VerticalAlignment="Center" Orientation="Horizontal">
+          <ui:SymbolIcon Style="{StaticResource ActionIcon}" Symbol="ArrowMove20" />
+          <TextBlock Style="{StaticResource ActionText}" Text="{x:Static res:Strings.SessionActions_Move}" />
+        </StackPanel>
+        <ItemsControl Grid.Column="1" Margin="{StaticResource RV.Gap.Right.S}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                      Focusable="False" ItemsSource="{Binding MoveTargets}"
+                      Visibility="{Binding CanMove, Converter={StaticResource BoolToVisibility}}"
+                      AutomationProperties.AutomationId="Modal.SessionActions.MoveTargets">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel HorizontalAlignment="Right" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type vm:PaneTarget}">
+              <Button Style="{StaticResource RV.Button.Chip}" Content="{Binding Label}"
+                      Command="{Binding DataContext.MoveToCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                      CommandParameter="{Binding}"
+                      AutomationProperties.AutomationId="{Binding AutomationId}"
+                      AutomationProperties.Name="{Binding Label}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Grid.Column="1" Margin="{StaticResource RV.Gap.Right.M}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                   Style="{StaticResource RV.Type.Caption}" Text="{x:Static res:Strings.SessionActions_MoveHint}"
+                   Visibility="{Binding CanMove, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"
+                   AutomationProperties.AutomationId="Modal.SessionActions.MoveHint" />
+      </Grid>
+
+      <!-- LY-07: the session in its own window (still connected); not for the only tab of a detached window. -->
+      <Button Style="{StaticResource RV.Button.Action}" Command="{Binding DetachCommand}"
+              AutomationProperties.AutomationId="Modal.SessionActions.Detach" AutomationProperties.Name="{x:Static res:Strings.SessionActions_Detach}">
+        <StackPanel Orientation="Horizontal">
+          <ui:SymbolIcon Style="{StaticResource ActionIcon}" Symbol="WindowNew20" />
+          <TextBlock Style="{StaticResource ActionText}" Text="{x:Static res:Strings.SessionActions_Detach}" />
+        </StackPanel>
+      </Button>
+
+      <Border Height="{StaticResource RV.Size.HairlineHeight}" Margin="{StaticResource RV.Divider.Margin}" Background="{DynamicResource RV.Color.Divider}" />
+
+      <Button Style="{StaticResource RV.Button.Action}" Command="{Binding CloseTabCommand}"
+              AutomationProperties.AutomationId="Modal.SessionActions.CloseTab" AutomationProperties.Name="{x:Static res:Strings.SessionActions_CloseTab}">
+        <Grid>
+          <StackPanel Orientation="Horizontal">
+            <ui:SymbolIcon Style="{StaticResource ActionIcon}" Foreground="{DynamicResource RV.Color.Danger}" Symbol="Dismiss20" />
+            <TextBlock Style="{StaticResource ActionText}" Foreground="{DynamicResource RV.Color.Danger}" Text="{x:Static res:Strings.SessionActions_CloseTab}" />
+          </StackPanel>
+          <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource RV.Type.Caption}"
+                     Text="{x:Static res:Strings.Shortcut_CloseTab}" />
+        </Grid>
+      </Button>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

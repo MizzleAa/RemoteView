@@ -1,0 +1,361 @@
+<UserControl x:Class="RemoteView.App.Views.Modals.ConnectionListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:RemoteView.App.Controls"
+             xmlns:list="clr-namespace:RemoteView.App.ViewModels.Modals.List"
+             xmlns:res="clr-namespace:RemoteView.App.Resources"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=list:ConnectionListViewModel}">
+  <!--
+    CM-02/03/04/05 (L): search (focused on open; ↓ moves into the tree) with '모두 | 최근', the command bar ending in ⋯,
+    the notices (read-only; a batch connect still running, with [중지]), then the folder tree with status dots. Several
+    rows can be selected (Ctrl/Shift + click, Shift+↑/↓, Ctrl+↑/↓ and Ctrl+Space, Ctrl+A); [연결] opens them one second
+    apart. Enter or double-click connects and closes; F2 renames; Del deletes; Ctrl+D duplicates; right-click or
+    Shift+F10 shows the row menu; drag a row to move or reorder it. Finished actions (export, stop) show in the footer.
+  -->
+  <UserControl.Resources>
+    <!-- Row menu (right-click, Shift+F10): the same commands as the bar and ⋯, for the selection. -->
+    <ContextMenu x:Key="RowMenu" x:Shared="False" AutomationProperties.AutomationId="Modal.ConnectionList.RowMenu">
+      <MenuItem Header="{Binding PrimaryText}" Command="{Binding PrimaryCommand}"
+                InputGestureText="{x:Static res:Strings.Shortcut_Connect}"
+                AutomationProperties.AutomationId="Modal.ConnectionList.RowMenu.Connect">
+        <MenuItem.Icon>
+          <ui:SymbolIcon Symbol="PlugConnected20" />
+        </MenuItem.Icon>
+      </MenuItem>
+      <Separator />
+      <MenuItem Header="{x:Static res:Strings.ConnectionList_Edit}" Command="{Binding EditCommand}"
+                AutomationProperties.AutomationId="Modal.ConnectionList.RowMenu.Edit">
+        <MenuItem.Icon>
+          <ui:SymbolIcon Symbol="Edit20" />
+        </MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.ConnectionList_RenameTitle}" Command="{Binding RenameCommand}"
+                InputGestureText="{x:Static res:Strings.Shortcut_Rename}"
+                AutomationProperties.AutomationId="Modal.ConnectionList.RowMenu.Rename">
+        <MenuItem.Icon>
+          <ui:SymbolIcon Symbol="Rename20" />
+        </MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.ConnectionList_Duplicate}" Command="{Binding DuplicateCommand}"
+                InputGestureText="{x:Static res:Strings.Shortcut_Duplicate}"
+                AutomationProperties.AutomationId="Modal.ConnectionList.RowMenu.Duplicate">
+        <MenuItem.Icon>
+          <ui:SymbolIcon Symbol="Copy20" />
+        </MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.ConnectionList_ExportRdp}" Command="{Binding ExportRdpCommand}"
+                AutomationProperties.AutomationId="Modal.ConnectionList.RowMenu.ExportRdp">
+        <MenuItem.Icon>
+          <ui:SymbolIcon Symbol="ArrowExportLtr20" />
+        </MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.ConnectionList_EditFolder}" Command="{Binding EditFolderCommand}"
+                AutomationProperties.AutomationId="Modal.ConnectionList.RowMenu.EditFolder">
+        <MenuItem.Icon>
+          <ui:SymbolIcon Symbol="FolderOpen20" />
+        </MenuItem.Icon>
+      </MenuItem>
+      <Separator />
+      <MenuItem Header="{x:Static res:Strings.Common_Delete}" Command="{Binding DeleteCommand}"
+                InputGestureText="{x:Static res:Strings.Shortcut_Delete}"
+                AutomationProperties.AutomationId="Modal.ConnectionList.RowMenu.Delete">
+        <MenuItem.Icon>
+          <ui:SymbolIcon Symbol="Delete20" />
+        </MenuItem.Icon>
+      </MenuItem>
+    </ContextMenu>
+
+    <!-- ⋯ 더 보기: what the bar has no room for, and the import. -->
+    <ContextMenu x:Key="MoreMenu" x:Shared="False" AutomationProperties.AutomationId="Modal.ConnectionList.MoreMenu">
+      <MenuItem Header="{x:Static res:Strings.ConnectionList_Duplicate}" Command="{Binding DuplicateCommand}"
+                InputGestureText="{x:Static res:Strings.Shortcut_Duplicate}"
+                AutomationProperties.AutomationId="Modal.ConnectionList.More.Duplicate">
+        <MenuItem.Icon>
+          <ui:SymbolIcon Symbol="Copy20" />
+        </MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.ConnectionList_ExportRdp}" Command="{Binding ExportRdpCommand}"
+                AutomationProperties.AutomationId="Modal.ConnectionList.More.ExportRdp">
+        <MenuItem.Icon>
+          <ui:SymbolIcon Symbol="ArrowExportLtr20" />
+        </MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.ConnectionList_EditFolder}" Command="{Binding EditFolderCommand}"
+                AutomationProperties.AutomationId="Modal.ConnectionList.More.EditFolder">
+        <MenuItem.Icon>
+          <ui:SymbolIcon Symbol="FolderOpen20" />
+        </MenuItem.Icon>
+      </MenuItem>
+      <Separator />
+      <MenuItem Header="{x:Static res:Strings.ConnectionList_Import}" Command="{Binding ImportCommand}"
+                AutomationProperties.AutomationId="Modal.ConnectionList.More.Import">
+        <MenuItem.Icon>
+          <ui:SymbolIcon Symbol="ArrowImport20" />
+        </MenuItem.Icon>
+      </MenuItem>
+    </ContextMenu>
+  </UserControl.Resources>
+
+  <UserControl.InputBindings>
+    <KeyBinding Key="N" Modifiers="Control" Command="{Binding NewConnectionCommand}" />
+    <KeyBinding Key="D" Modifiers="Control" Command="{Binding DuplicateCommand}" />
+  </UserControl.InputBindings>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- Search · 모두 | 최근 · commands -->
+    <Grid Grid.Row="0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <ui:TextBox x:Name="SearchBox" controls:ModalFocus.IsInitial="True" ClearButtonEnabled="True"
+                  PlaceholderText="{x:Static res:Strings.ConnectionList_SearchPlaceholder}"
+                  Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                  PreviewKeyDown="OnSearchPreviewKeyDown"
+                  AutomationProperties.AutomationId="Modal.ConnectionList.Search"
+                  AutomationProperties.Name="{x:Static res:Strings.ConnectionList_SearchPlaceholder}">
+        <ui:TextBox.Icon>
+          <ui:SymbolIcon Symbol="Search16" />
+        </ui:TextBox.Icon>
+      </ui:TextBox>
+      <StackPanel Grid.Column="1" Margin="{StaticResource RV.Gap.Left.S}" Orientation="Horizontal"
+                  AutomationProperties.Name="{x:Static res:Strings.ConnectionList_ViewSwitch}">
+        <RadioButton GroupName="ConnectionListMode" Style="{StaticResource RV.SelectorItem}"
+                     Content="{x:Static res:Strings.ConnectionList_ViewAll}"
+                     IsChecked="{Binding Mode, Converter={StaticResource EqualsToBoolean}, ConverterParameter={x:Static list:ConnectionListMode.All}}"
+                     AutomationProperties.AutomationId="Modal.ConnectionList.View.All" />
+        <RadioButton GroupName="ConnectionListMode" Style="{StaticResource RV.SelectorItem}"
+                     Content="{x:Static res:Strings.ConnectionList_ViewRecent}"
+                     IsChecked="{Binding Mode, Converter={StaticResource EqualsToBoolean}, ConverterParameter={x:Static list:ConnectionListMode.Recent}}"
+                     AutomationProperties.AutomationId="Modal.ConnectionList.View.Recent" />
+      </StackPanel>
+      <StackPanel Grid.Column="2" Margin="{StaticResource RV.Gap.Left.M}" Orientation="Horizontal">
+        <ui:Button Style="{StaticResource RV.Button.Subtle}" Command="{Binding NewConnectionCommand}"
+                   Content="{x:Static res:Strings.ConnectionList_NewConnection}"
+                   AutomationProperties.AutomationId="Modal.ConnectionList.NewConnection">
+          <ui:Button.Icon>
+            <ui:SymbolIcon Symbol="Add20" />
+          </ui:Button.Icon>
+        </ui:Button>
+        <ui:Button Margin="{StaticResource RV.Gap.Left.XS}" Style="{StaticResource RV.Button.Icon}" Command="{Binding NewFolderCommand}"
+                   ToolTip="{x:Static res:Strings.ConnectionList_NewFolder}"
+                   AutomationProperties.Name="{x:Static res:Strings.ConnectionList_NewFolder}"
+                   AutomationProperties.AutomationId="Modal.ConnectionList.NewFolder">
+          <ui:Button.Icon>
+            <ui:SymbolIcon Symbol="FolderAdd20" />
+          </ui:Button.Icon>
+        </ui:Button>
+        <ui:Button Margin="{StaticResource RV.Gap.Left.XS}" Style="{StaticResource RV.Button.Icon}" Command="{Binding EditCommand}"
+                   ToolTip="{x:Static res:Strings.ConnectionList_Edit}"
+                   AutomationProperties.Name="{x:Static res:Strings.ConnectionList_Edit}"
+                   AutomationProperties.AutomationId="Modal.ConnectionList.Edit">
+          <ui:Button.Icon>
+            <ui:SymbolIcon Symbol="Edit20" />
+          </ui:Button.Icon>
+        </ui:Button>
+        <ui:Button Margin="{StaticResource RV.Gap.Left.XS}" Style="{StaticResource RV.Button.Icon}" Command="{Binding RenameCommand}"
+                   ToolTip="{x:Static res:Strings.ConnectionList_Rename}"
+                   AutomationProperties.Name="{x:Static res:Strings.ConnectionList_Rename}"
+                   AutomationProperties.AutomationId="Modal.ConnectionList.Rename">
+          <ui:Button.Icon>
+            <ui:SymbolIcon Symbol="Rename20" />
+          </ui:Button.Icon>
+        </ui:Button>
+        <ui:Button Margin="{StaticResource RV.Gap.Left.XS}" Style="{StaticResource RV.Button.Icon}" Command="{Binding DeleteCommand}"
+                   ToolTip="{x:Static res:Strings.ConnectionList_Delete}"
+                   AutomationProperties.Name="{x:Static res:Strings.ConnectionList_Delete}"
+                   AutomationProperties.AutomationId="Modal.ConnectionList.Delete">
+          <ui:Button.Icon>
+            <ui:SymbolIcon Symbol="Delete20" />
+          </ui:Button.Icon>
+        </ui:Button>
+        <ui:Button Margin="{StaticResource RV.Gap.Left.XS}" Style="{StaticResource RV.Button.Icon}" Click="OnMoreClick"
+                   ContextMenu="{StaticResource MoreMenu}"
+                   ToolTip="{x:Static res:Strings.ConnectionList_More}"
+                   AutomationProperties.Name="{x:Static res:Strings.ConnectionList_More}"
+                   AutomationProperties.AutomationId="Modal.ConnectionList.More">
+          <ui:Button.Icon>
+            <ui:SymbolIcon Symbol="MoreHorizontal20" />
+          </ui:Button.Icon>
+        </ui:Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- Notices under the search line, only when needed (both can show, stacked). -->
+    <StackPanel Grid.Row="1">
+      <!-- Read-only notice (the connection file could not be read), with the way out: restore a backup (CM-11). -->
+      <Border Margin="{StaticResource RV.Gap.Top.M}" Style="{StaticResource RV.Notice}"
+              Visibility="{Binding IsReadOnly, Converter={StaticResource BoolToVisibility}}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <ui:SymbolIcon Margin="{StaticResource RV.Gap.Right.S}" VerticalAlignment="Center" FontSize="{StaticResource RV.Size.Icon}"
+                         Foreground="{DynamicResource RV.Color.Status.Connecting}" Symbol="Warning16" Filled="True" />
+          <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource RV.Type.Caption}" Foreground="{DynamicResource RV.Color.TextPrimary}"
+                     Text="{x:Static res:Strings.ConnectionList_ReadOnly}" TextWrapping="Wrap"
+                     AutomationProperties.AutomationId="Modal.ConnectionList.ReadOnly" />
+          <ui:Button Grid.Column="2" Margin="{StaticResource RV.Gap.Left.M}" VerticalAlignment="Center" Style="{StaticResource RV.Button.Link}"
+                     Command="{Binding OpenBackupsCommand}" Content="{x:Static res:Strings.ConnectionList_RestoreFromBackup}"
+                     Visibility="{Binding CanRestoreFromBackup, Converter={StaticResource BoolToVisibility}}"
+                     AutomationProperties.AutomationId="Modal.ConnectionList.RestoreFromBackup" />
+        </Grid>
+      </Border>
+
+      <!--
+        A batch connect is still opening connections one second apart (it goes on after this list closed, M4 D7): the
+        count goes down with every turn, and [중지] is the one way to drop the rest (the open tabs stay).
+      -->
+      <Border Margin="{StaticResource RV.Gap.Top.M}" Style="{StaticResource RV.Notice}"
+              Visibility="{Binding IsBatchRunning, Converter={StaticResource BoolToVisibility}}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <ui:SymbolIcon Margin="{StaticResource RV.Gap.Right.S}" VerticalAlignment="Center" FontSize="{StaticResource RV.Size.Icon}"
+                         Foreground="{DynamicResource RV.Color.Accent}" Symbol="PlugConnected20" />
+          <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource RV.Type.Caption}" Foreground="{DynamicResource RV.Color.TextPrimary}"
+                     Text="{Binding BatchNotice}" TextTrimming="CharacterEllipsis"
+                     AutomationProperties.AutomationId="Modal.ConnectionList.BatchNotice" />
+          <ui:Button Grid.Column="2" Margin="{StaticResource RV.Gap.Left.M}" VerticalAlignment="Center" Style="{StaticResource RV.Button.Link}"
+                     Command="{Binding StopBatchCommand}" Content="{x:Static res:Strings.ConnectionList_StopBatch}"
+                     ToolTip="{x:Static res:Strings.ConnectionList_StopBatchToolTip}"
+                     ToolTipService.InitialShowDelay="{StaticResource RV.ToolTip.Delay}"
+                     AutomationProperties.HelpText="{x:Static res:Strings.ConnectionList_StopBatchToolTip}"
+                     AutomationProperties.AutomationId="Modal.ConnectionList.StopBatch" />
+        </Grid>
+      </Border>
+    </StackPanel>
+
+    <!-- Tree -->
+    <Grid Grid.Row="2" Margin="{StaticResource RV.Gap.Top.M}">
+      <TreeView x:Name="Tree" Style="{StaticResource RV.Tree}" ItemsSource="{Binding Items}" AllowDrop="True"
+                ContextMenu="{StaticResource RowMenu}"
+                AutomationProperties.AutomationId="Modal.ConnectionList.Tree"
+                AutomationProperties.Name="{x:Static res:Strings.ConnectionList_Title}"
+                PreviewKeyDown="OnTreePreviewKeyDown"
+                PreviewMouseLeftButtonDown="OnTreePreviewMouseLeftButtonDown"
+                PreviewMouseRightButtonDown="OnTreePreviewMouseRightButtonDown"
+                PreviewMouseMove="OnTreePreviewMouseMove"
+                DragOver="OnTreeDragOver"
+                DragLeave="OnTreeDragLeave"
+                Drop="OnTreeDrop">
+        <TreeView.InputBindings>
+          <KeyBinding Key="F2" Command="{Binding RenameCommand}" />
+          <KeyBinding Key="Delete" Command="{Binding DeleteCommand}" />
+        </TreeView.InputBindings>
+        <TreeView.ItemContainerStyle>
+          <Style BasedOn="{StaticResource RV.TreeItem}" TargetType="TreeViewItem">
+            <EventSetter Event="MouseDoubleClick" Handler="OnItemDoubleClick" />
+          </Style>
+        </TreeView.ItemContainerStyle>
+        <TreeView.Resources>
+          <HierarchicalDataTemplate DataType="{x:Type list:FolderItemViewModel}" ItemsSource="{Binding Children}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <ui:SymbolIcon x:Name="FolderGlyph" VerticalAlignment="Center" FontSize="{StaticResource RV.Size.Icon}"
+                             Foreground="{DynamicResource RV.Color.TextSecondary}" Symbol="Folder16" />
+              <TextBlock Grid.Column="1" Margin="{StaticResource RV.Gap.Left.M}" VerticalAlignment="Center"
+                         Style="{StaticResource RV.Type.Body}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="2" Margin="{StaticResource RV.Row.TrailingMargin}" VerticalAlignment="Center"
+                         Style="{StaticResource RV.Type.Caption}" Text="{Binding ConnectionCount}" />
+            </Grid>
+            <HierarchicalDataTemplate.Triggers>
+              <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                <Setter TargetName="FolderGlyph" Property="Symbol" Value="FolderOpen16" />
+              </DataTrigger>
+            </HierarchicalDataTemplate.Triggers>
+          </HierarchicalDataTemplate>
+          <DataTemplate DataType="{x:Type list:ConnectionItemViewModel}">
+            <Grid ToolTip="{Binding Description}" ToolTipService.InitialShowDelay="{StaticResource RV.ToolTip.Delay}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <!-- The kind's icon (RDP: a desktop, Google 원격: a globe) with the session's status dot as a badge. -->
+              <Grid Width="{StaticResource RV.Size.Icon}" Height="{StaticResource RV.Size.Icon}" VerticalAlignment="Center">
+                <ui:SymbolIcon FontSize="{StaticResource RV.Size.Icon}" Foreground="{DynamicResource RV.Color.TextSecondary}">
+                  <ui:SymbolIcon.Style>
+                    <Style TargetType="{x:Type ui:SymbolIcon}">
+                      <Setter Property="Symbol" Value="Desktop16" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsGoogleRemote}" Value="True">
+                          <Setter Property="Symbol" Value="Globe16" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </ui:SymbolIcon.Style>
+                </ui:SymbolIcon>
+                <controls:StatusDot Margin="{StaticResource RV.Dot.BadgeMargin}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                    State="{Binding State}" />
+              </Grid>
+              <!-- The recent list adds the folders after the name ("db-01  ·  운영"); the tree has none (no " · "). -->
+              <TextBlock Grid.Column="1" Margin="{StaticResource RV.Gap.Left.M}" VerticalAlignment="Center"
+                         Style="{StaticResource RV.Type.Body}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Name, Mode=OneWay}" /><Run FontSize="{StaticResource RV.FontSize.Caption}" Foreground="{DynamicResource RV.Color.TextSecondary}" Text="{Binding FolderPath, Mode=OneWay, StringFormat={x:Static res:Strings.ConnectionList_FolderPathFormat}, TargetNullValue=''}" /></TextBlock>
+              <TextBlock Grid.Column="2" Margin="{StaticResource RV.Row.TrailingMargin}" VerticalAlignment="Center"
+                         Style="{StaticResource RV.Type.Caption}" Text="{Binding Address}" />
+            </Grid>
+          </DataTemplate>
+        </TreeView.Resources>
+      </TreeView>
+
+      <!-- First run: add a connection, or bring the mRemoteNG list over (CM-09). -->
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Visibility="{Binding IsCatalogEmpty, Converter={StaticResource BoolToVisibility}}"
+                  AutomationProperties.AutomationId="Modal.ConnectionList.Empty">
+        <TextBlock HorizontalAlignment="Center" Style="{StaticResource RV.Type.BodyStrong}" Text="{x:Static res:Strings.ConnectionList_Empty}" />
+        <TextBlock Margin="{StaticResource RV.Gap.Top.XS}" HorizontalAlignment="Center" Style="{StaticResource RV.Type.Caption}"
+                   Text="{x:Static res:Strings.ConnectionList_EmptyHint}" />
+        <StackPanel Visibility="{Binding CanOfferImport, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Margin="{StaticResource RV.Gap.Top.L}" HorizontalAlignment="Center" Style="{StaticResource RV.Type.Caption}"
+                     Text="{x:Static res:Strings.ConnectionList_EmptyImportHint}" />
+          <ui:Button Margin="{StaticResource RV.Gap.Top.XS}" HorizontalAlignment="Center" Style="{StaticResource RV.Button.Link}"
+                     Command="{Binding ImportMremoteNgCommand}" Content="{x:Static res:Strings.EmptyState_ImportMremoteNg}"
+                     AutomationProperties.AutomationId="Modal.ConnectionList.ImportMremoteNg">
+            <ui:Button.Icon>
+              <ui:SymbolIcon Symbol="ArrowImport16" />
+            </ui:Button.Icon>
+          </ui:Button>
+        </StackPanel>
+      </StackPanel>
+
+      <!-- No search results -->
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Visibility="{Binding HasNoResults, Converter={StaticResource BoolToVisibility}}"
+                  AutomationProperties.AutomationId="Modal.ConnectionList.NoResults">
+        <TextBlock HorizontalAlignment="Center" Style="{StaticResource RV.Type.BodyStrong}" Text="{x:Static res:Strings.ConnectionList_NoResults}" />
+        <TextBlock Margin="{StaticResource RV.Gap.Top.XS}" HorizontalAlignment="Center" Style="{StaticResource RV.Type.Caption}"
+                   Text="{x:Static res:Strings.ConnectionList_NoResultsHint}" />
+      </StackPanel>
+
+      <!-- Recent view without recent connections -->
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Visibility="{Binding HasNoRecent, Converter={StaticResource BoolToVisibility}}"
+                  AutomationProperties.AutomationId="Modal.ConnectionList.NoRecent">
+        <TextBlock HorizontalAlignment="Center" Style="{StaticResource RV.Type.BodyStrong}" Text="{x:Static res:Strings.ConnectionList_NoRecent}" />
+        <TextBlock Margin="{StaticResource RV.Gap.Top.XS}" HorizontalAlignment="Center" Style="{StaticResource RV.Type.Caption}"
+                   Text="{x:Static res:Strings.ConnectionList_NoRecentHint}" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</UserControl>

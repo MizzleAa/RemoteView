@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    RDP ActiveX hosting (mstscax.dll) behind the Core session contracts (docs/ARCHITECTURE.md §5,
+    docs/rdp/RDP-HOSTING-GUIDE.md). MSTSCLib types never appear in the public API of this assembly.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>RemoteView.Rdp</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms is imported per file: its global usings clash with Core model names (ColorDepth). -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RemoteView.Core\RemoteView.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Pre-generated interop (scripts/rdp-typelib.ps1 -Mode Interop). `dotnet build` cannot process COMReference
+      (MSB4803), so the committed assembly is referenced directly: not embedded, copied to the output folder.
+    -->
+    <Reference Include="MSTSCLib">
+      <HintPath>$(MSBuildThisFileDirectory)..\..\lib\interop\MSTSCLib.dll</HintPath>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="RemoteView.Rdp.Tests" />
+  </ItemGroup>
+
+</Project>

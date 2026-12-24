@@ -1,0 +1,45 @@
+{
+  "Version": "9.9.9-rvtest",
+  "BackendState": "Hibernating",
+  "FutureTopLevel": {
+    "Nested": [
+      1,
+      {
+        "Deeper": [
+          true,
+          null
+        ]
+      }
+    ]
+  },
+  "Self": {
+    "HostName": "rv-test-a",
+    "DNSName": "rv-test-a.tailnet-test.ts.net.",
+    "OS": "windows",
+    "TailscaleIPs": [
+      "100.64.0.11"
+    ],
+    "Online": true,
+    "FutureDeviceField": "rv-test"
+  },
+  "CurrentTailnet": {
+    "MagicDNSEnabled": true,
+    "FutureTailnetField": 1
+  },
+  "Peer": {
+    "nodekey:0000000000000000000000000000000000000000000000000000000000000002": {
+      "HostName": "RV-TEST-B",
+      "DNSName": "rv-test-b.tailnet-test.ts.net.",
+      "OS": "windows",
+      "TailscaleIPs": [
+        "100.64.0.12"
+      ],
+      "Online": true,
+      "FutureDeviceField": {
+        "Anything": [
+          "rv-test"
+        ]
+      }
+    }
+  }
+}

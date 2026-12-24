@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    FlaUI smoke and snapshot tests (Category=UI, verify.ps1 -Mode Full). They launch the built RemoteView.App.exe with
+    REMOTEVIEW_DATA_DIR pointing at a temporary folder (never the user's %APPDATA%) and always end the processes they start.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- Only DropCatcher, the tests' own window beside the app while a tab is dragged out of it. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- xUnit v3 test projects are executables. -->
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>RemoteView.UiTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3.mtp-off" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="FlaUI.UIA3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Built first, launched as a process (not referenced as an assembly). -->
+    <ProjectReference Include="..\..\src\RemoteView.App\RemoteView.App.csproj" ReferenceOutputAssembly="false" />
+    <!-- Seeds test data with the real stores (temporary folder only). -->
+    <ProjectReference Include="..\..\src\RemoteView.Infrastructure\RemoteView.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RemoteView.AppExe</_Parameter1>
+      <_Parameter2>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\src\RemoteView.App\bin\$(Configuration)\net10.0-windows\RemoteView.App.exe'))</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RemoteView.RepoRoot</_Parameter1>
+      <_Parameter2>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..'))</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- WinForms and Drawing names clash with FlaUI's (Application, Window, Menu). -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+</Project>

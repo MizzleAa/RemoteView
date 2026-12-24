@@ -1,0 +1,62 @@
+<UserControl x:Class="RemoteView.App.Views.Modals.GoogleRemoteSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:RemoteView.App.Controls"
+             xmlns:res="clr-namespace:RemoteView.App.Resources"
+             xmlns:vm="clr-namespace:RemoteView.App.ViewModels.Modals"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:GoogleRemoteSettingsViewModel}">
+  <!--
+    Settings → Google 원격 (GR-07): title and hint with [구성 요소 점검…] on the right — the head stays put above the
+    scrolled part, where 자격 증명 프로필 has its commands (review fix 2b n1) — then the in-app Google sign-in. Every
+    Google Remote connection opens in the app (2026-12-21, DESIGN-SYSTEM §3.2): there is no way of opening and no browser
+    to choose.
+  -->
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <TextBlock VerticalAlignment="Center" Style="{StaticResource RV.SectionTitle}" Text="{x:Static res:Strings.Settings_Section_GoogleRemote}" />
+      <controls:KeepAllText Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource RV.WrapCaption}" Text="{x:Static res:Strings.Settings_GoogleHint}" />
+      <ui:Button Grid.Column="1" Margin="{StaticResource RV.Gap.Left.M}" VerticalAlignment="Center" Style="{StaticResource RV.Button.Subtle}"
+                 Command="{Binding CheckComponentsCommand}" Content="{x:Static res:Strings.Settings_GoogleCheckComponents}"
+                 AutomationProperties.AutomationId="Modal.Settings.GoogleRemote.CheckComponents">
+        <ui:Button.Icon>
+          <ui:SymbolIcon Symbol="BoxCheckmark20" />
+        </ui:Button.Icon>
+      </ui:Button>
+    </Grid>
+
+    <!-- Half of the section spacing (24) stays above the scrolled part (like '외부 접속'). -->
+    <ScrollViewer Grid.Row="1" Margin="{StaticResource RV.Gap.Top.M}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <!--
+        Forget the Google account signed in inside the app. Dimmed, with the reason under it, while an in-app session is
+        open (its browser holds the data); the result shows in the settings footer.
+      -->
+      <StackPanel Margin="{StaticResource RV.Scroll.ContentMargin}">
+        <TextBlock Margin="{StaticResource RV.Gap.Top.M}" Style="{StaticResource RV.FormLabel}" Text="{x:Static res:Strings.Settings_GoogleSignIn}" />
+        <ui:Button HorizontalAlignment="Left" Style="{StaticResource RV.Button.Secondary}"
+                   Command="{Binding ClearSignInCommand}" Content="{x:Static res:Strings.Settings_GoogleClearSignIn}"
+                   AutomationProperties.AutomationId="Modal.Settings.GoogleRemote.ClearSignIn" />
+        <controls:KeepAllText Margin="{StaticResource RV.Gap.Top.XS}" Style="{StaticResource RV.WrapCaption}" Text="{x:Static res:Strings.Settings_GoogleClearSignInHint}" />
+        <controls:KeepAllText Margin="{StaticResource RV.Gap.Top.XS}" Style="{StaticResource RV.WrapCaption}" Text="{x:Static res:Strings.Settings_GoogleClearSignInBusy}"
+                              Visibility="{Binding IsInAppSessionOpen, Converter={StaticResource BoolToVisibility}}"
+                              AutomationProperties.AutomationId="Modal.Settings.GoogleRemote.ClearSignInBusy" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

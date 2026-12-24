@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RemoteView.App/RemoteView.App.csproj" />
+    <Project Path="src/RemoteView.Core/RemoteView.Core.csproj" />
+    <Project Path="src/RemoteView.Infrastructure/RemoteView.Infrastructure.csproj" />
+    <Project Path="src/RemoteView.Rdp/RemoteView.Rdp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RemoteView.App.Tests/RemoteView.App.Tests.csproj" />
+    <Project Path="tests/RemoteView.Core.Tests/RemoteView.Core.Tests.csproj" />
+    <Project Path="tests/RemoteView.Infrastructure.Tests/RemoteView.Infrastructure.Tests.csproj" />
+    <Project Path="tests/RemoteView.Rdp.Tests/RemoteView.Rdp.Tests.csproj" />
+    <Project Path="tests/RemoteView.UiTests/RemoteView.UiTests.csproj" />
+  </Folder>
+</Solution>

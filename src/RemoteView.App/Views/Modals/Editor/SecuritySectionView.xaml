@@ -1,0 +1,47 @@
+<UserControl x:Class="RemoteView.App.Views.Modals.Editor.SecuritySectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:RemoteView.App.Controls"
+             xmlns:editor="clr-namespace:RemoteView.App.ViewModels.Modals.Editor"
+             xmlns:model="clr-namespace:RemoteView.Core.Model;assembly=RemoteView.Core"
+             xmlns:res="clr-namespace:RemoteView.App.Resources"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=editor:SecuritySectionViewModel}">
+  <!-- Security section (RD-05, RD-08) of the connection and folder editors: server authentication, NLA, admin session. -->
+  <StackPanel>
+    <controls:InheritHeader Title="{x:Static res:Strings.Editor_Section_Security}"
+                            SwitchAutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.Inherit'}" />
+    <StackPanel IsEnabled="{Binding IsEditable}">
+      <TextBlock Style="{StaticResource RV.FormLabel}" Text="{x:Static res:Strings.Editor_ServerAuth}" />
+      <StackPanel Margin="{StaticResource RV.Gap.Bottom.M}" Orientation="Horizontal">
+        <RadioButton Style="{StaticResource RV.Radio}" Content="{x:Static res:Strings.ServerAuth_Warn}"
+                     IsChecked="{Binding ServerAuth, Converter={StaticResource EqualsToBoolean}, ConverterParameter={x:Static model:ServerAuthentication.Warn}}"
+                     AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.ServerAuth.Warn'}" />
+        <RadioButton Style="{StaticResource RV.Radio}" Content="{x:Static res:Strings.ServerAuth_DoNotConnect}"
+                     IsChecked="{Binding ServerAuth, Converter={StaticResource EqualsToBoolean}, ConverterParameter={x:Static model:ServerAuthentication.DoNotConnect}}"
+                     AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.ServerAuth.DoNotConnect'}" />
+        <RadioButton Style="{StaticResource RV.Radio}" Content="{x:Static res:Strings.ServerAuth_Connect}"
+                     IsChecked="{Binding ServerAuth, Converter={StaticResource EqualsToBoolean}, ConverterParameter={x:Static model:ServerAuthentication.Connect}}"
+                     AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.ServerAuth.Connect'}" />
+      </StackPanel>
+      <Grid Style="{StaticResource RV.SettingRow}">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource RV.Type.Body}" Text="{x:Static res:Strings.Editor_Nla}" />
+          <TextBlock Style="{StaticResource RV.Type.Caption}" Text="{x:Static res:Strings.Editor_NlaHint}" />
+        </StackPanel>
+        <ui:ToggleSwitch Style="{StaticResource RV.Switch}" IsChecked="{Binding Nla}"
+                         AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.Nla'}"
+                         AutomationProperties.Name="{x:Static res:Strings.Editor_Nla}" />
+      </Grid>
+      <Grid Style="{StaticResource RV.SettingRow}">
+        <TextBlock VerticalAlignment="Center" Style="{StaticResource RV.Type.Body}" Text="{x:Static res:Strings.Editor_AdminSession}" />
+        <ui:ToggleSwitch Style="{StaticResource RV.Switch}" IsChecked="{Binding AdminSession}"
+                         AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.AdminSession'}"
+                         AutomationProperties.Name="{x:Static res:Strings.Editor_AdminSession}" />
+      </Grid>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

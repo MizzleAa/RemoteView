@@ -1,0 +1,165 @@
+<UserControl x:Class="RemoteView.App.Views.Sessions.PaneView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:RemoteView.App.Controls"
+             xmlns:res="clr-namespace:RemoteView.App.Resources"
+             xmlns:sessions="clr-namespace:RemoteView.App.Sessions"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=sessions:PaneViewModel}"
+             Focusable="False"
+             AutomationProperties.AutomationId="Pane"
+             AutomationProperties.Name="{Binding Label}">
+  <!--
+    One pane (DESIGN-SYSTEM §2.2): the tab strip, then every session view of the pane stacked in one cell (only the
+    selected one is visible, so switching tabs never reparents a host). Drag feedback is drawn only on the tab strip and
+    on an empty pane, never over a session (airspace). A tab dropped outside the app opens in a detached window (LY-07);
+    a detached window's content is this same view.
+  -->
+  <UserControl.Resources>
+    <Style x:Key="TabClose" BasedOn="{StaticResource RV.Button.Icon}" TargetType="{x:Type ui:Button}">
+      <Setter Property="Width" Value="{StaticResource RV.Size.TabClose}" />
+      <Setter Property="Height" Value="{StaticResource RV.Size.TabClose}" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="IsTabStop" Value="False" />
+      <Setter Property="Visibility" Value="Hidden" />
+      <Setter Property="ToolTip" Value="{x:Static res:Strings.Tab_Close}" />
+      <Setter Property="AutomationProperties.AutomationId" Value="SessionTab.Close" />
+      <Setter Property="AutomationProperties.Name" Value="{x:Static res:Strings.Tab_Close}" />
+    </Style>
+
+    <!-- A tab: status dot · name · close (on hover or when selected); the selected tab is filled with Surface and
+         underlined (accent in the active pane). -->
+    <Style x:Key="SessionTab" TargetType="Button">
+      <Setter Property="Height" Value="{StaticResource RV.Size.Tab}" />
+      <Setter Property="MinWidth" Value="{StaticResource RV.Size.TabMinWidth}" />
+      <Setter Property="MaxWidth" Value="{StaticResource RV.Size.TabMaxWidth}" />
+      <Setter Property="Padding" Value="{StaticResource RV.Tab.Padding}" />
+      <Setter Property="Margin" Value="{StaticResource RV.Tab.Margin}" />
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource RV.Color.TextSecondary}" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource RV.FocusVisual.Inset}" />
+      <Setter Property="ToolTip" Value="{Binding ToolTip}" />
+      <Setter Property="ToolTipService.InitialShowDelay" Value="{StaticResource RV.ToolTip.TabDelay}" />
+      <Setter Property="AutomationProperties.AutomationId" Value="SessionTab" />
+      <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+      <Setter Property="AutomationProperties.ItemStatus" Value="{Binding StateText}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Fill" Background="{TemplateBinding Background}" CornerRadius="{StaticResource RV.Radius.Tab}">
+              <Grid>
+                <Grid Margin="{TemplateBinding Padding}">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <controls:StatusDot VerticalAlignment="Center" State="{Binding State}" />
+                  <TextBlock Grid.Column="1" Margin="{StaticResource RV.Tab.TitleMargin}" VerticalAlignment="Center"
+                             Style="{StaticResource RV.Type.Tab}" Foreground="{TemplateBinding Foreground}"
+                             Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                  <ui:Button x:Name="Close" Grid.Column="2" Style="{StaticResource TabClose}" Command="{Binding CloseCommand}">
+                    <ui:Button.Icon>
+                      <ui:SymbolIcon FontSize="{StaticResource RV.Size.IconSmall}" Symbol="Dismiss12" />
+                    </ui:Button.Icon>
+                  </ui:Button>
+                </Grid>
+                <Border x:Name="Underline" Height="{StaticResource RV.Size.TabUnderline}" VerticalAlignment="Bottom"
+                        Background="{DynamicResource RV.Color.Divider}" Visibility="Collapsed" />
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Fill" Property="Background" Value="{DynamicResource RV.Color.SubtleFill}" />
+                <Setter TargetName="Close" Property="Visibility" Value="Visible" />
+              </Trigger>
+              <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                <Setter TargetName="Fill" Property="Background" Value="{DynamicResource RV.Color.Surface}" />
+                <Setter Property="Foreground" Value="{DynamicResource RV.Color.TextPrimary}" />
+                <Setter TargetName="Close" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Underline" Property="Visibility" Value="Visible" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding IsActive}" Value="True">
+                <Setter TargetName="Underline" Property="Background" Value="{DynamicResource RV.Color.Accent}" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding IsClosing}" Value="True">
+                <Setter Property="Opacity" Value="{StaticResource RV.Opacity.Disabled}" />
+              </DataTrigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="{StaticResource RV.Size.TabStrip}" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- Tab strip (also the drop target for tabs dragged from any pane). -->
+    <Grid x:Name="TabStrip" Grid.Row="0" Background="Transparent" AllowDrop="True"
+          MouseLeftButtonDown="OnStripMouseLeftButtonDown"
+          DragOver="OnStripDragOver" DragLeave="OnStripDragLeave" Drop="OnStripDrop"
+          AutomationProperties.AutomationId="Pane.TabStrip">
+      <ScrollViewer x:Name="TabScroller" Padding="{StaticResource RV.TabStrip.Padding}" Focusable="False"
+                    HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                    PreviewMouseWheel="OnTabsMouseWheel">
+        <ItemsControl x:Name="Tabs" Focusable="False" ItemsSource="{Binding Sessions}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type sessions:SessionViewModel}">
+              <Button Style="{StaticResource SessionTab}" Click="OnTabClick"
+                      PreviewMouseLeftButtonDown="OnTabPreviewMouseLeftButtonDown"
+                      PreviewMouseLeftButtonUp="OnTabPreviewMouseLeftButtonUp"
+                      PreviewMouseMove="OnTabPreviewMouseMove"
+                      QueryContinueDrag="OnTabQueryContinueDrag"
+                      MouseUp="OnTabMouseUp"
+                      ToolTipOpening="OnTabToolTipOpening" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+
+      <!-- Insertion line while a tab is dragged over this strip. -->
+      <Canvas IsHitTestVisible="False">
+        <Border x:Name="DropLine" Width="{StaticResource RV.Size.DropLine}" Background="{DynamicResource RV.Color.Accent}"
+                CornerRadius="{StaticResource RV.Radius.DropLine}" Visibility="Collapsed" />
+      </Canvas>
+    </Grid>
+
+    <!-- Session views of this pane (added and removed by code, see PaneView.SyncSessions). -->
+    <Grid x:Name="SessionStack" Grid.Row="1" PreviewMouseDown="OnSessionAreaPreviewMouseDown" GotFocus="OnSessionAreaGotFocus"
+          AutomationProperties.AutomationId="Pane.Sessions" />
+
+    <!-- Empty pane: WPF only (no session view is here), so it may show drop feedback. -->
+    <Grid x:Name="EmptyHint" Grid.Row="1" Background="Transparent" AllowDrop="True"
+          Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}"
+          MouseLeftButtonDown="OnStripMouseLeftButtonDown"
+          DragOver="OnEmptyDragOver" DragLeave="OnEmptyDragLeave" Drop="OnEmptyDrop"
+          AutomationProperties.AutomationId="Pane.Empty">
+      <Rectangle x:Name="EmptyFrame" Margin="{StaticResource RV.Pane.EmptyInset}"
+                 RadiusX="{StaticResource RV.Size.CardRadius}" RadiusY="{StaticResource RV.Size.CardRadius}"
+                 Stroke="{DynamicResource RV.Color.Divider}" StrokeThickness="{StaticResource RV.Size.DashStroke}"
+                 StrokeDashArray="{StaticResource RV.Dash}" />
+      <StackPanel Margin="{StaticResource RV.Inset.XL}" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <ui:SymbolIcon HorizontalAlignment="Center" FontSize="{StaticResource RV.Size.StatusGlyph}"
+                       Foreground="{DynamicResource RV.Color.TextDisabled}" Symbol="TabDesktop20" />
+        <controls:KeepAllText Margin="{StaticResource RV.Gap.Top.S}" HorizontalAlignment="Center" TextAlignment="Center"
+                              Text="{x:Static res:Strings.Pane_EmptyHint}"
+                              TextElement.FontSize="{StaticResource RV.FontSize.Body}"
+                              TextElement.Foreground="{DynamicResource RV.Color.TextSecondary}"
+                              AutomationProperties.AutomationId="Pane.EmptyHint" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</UserControl>

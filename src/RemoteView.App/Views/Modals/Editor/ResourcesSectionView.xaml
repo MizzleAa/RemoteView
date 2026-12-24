@@ -1,0 +1,91 @@
+<UserControl x:Class="RemoteView.App.Views.Modals.Editor.ResourcesSectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:RemoteView.App.Controls"
+             xmlns:editor="clr-namespace:RemoteView.App.ViewModels.Modals.Editor"
+             xmlns:model="clr-namespace:RemoteView.Core.Model;assembly=RemoteView.Core"
+             xmlns:res="clr-namespace:RemoteView.App.Resources"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=editor:ResourcesSectionViewModel}">
+  <!--
+    Local resources section (RD-01, RD-03, SS-10) of the connection and folder editors: redirections as switch rows, then
+    audio and the Windows key combinations. Automation ids start with the section's AutomationPrefix.
+  -->
+  <StackPanel>
+    <controls:InheritHeader Title="{x:Static res:Strings.Editor_Section_Resources}"
+                            SwitchAutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.Inherit'}" />
+    <StackPanel IsEnabled="{Binding IsEditable}">
+      <Grid Style="{StaticResource RV.SettingRow}">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource RV.Type.Body}" Text="{x:Static res:Strings.Editor_Clipboard}" />
+          <TextBlock Style="{StaticResource RV.Type.Caption}" Text="{x:Static res:Strings.Editor_ClipboardHint}" />
+        </StackPanel>
+        <ui:ToggleSwitch Style="{StaticResource RV.Switch}" IsChecked="{Binding Clipboard}"
+                         AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.Clipboard'}"
+                         AutomationProperties.Name="{x:Static res:Strings.Editor_Clipboard}" />
+      </Grid>
+      <Grid Style="{StaticResource RV.SettingRow}">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource RV.Type.Body}" Text="{x:Static res:Strings.Editor_Drives}" />
+          <TextBlock Style="{StaticResource RV.Type.Caption}" Text="{x:Static res:Strings.Editor_DrivesHint}" />
+        </StackPanel>
+        <ui:ToggleSwitch Style="{StaticResource RV.Switch}" IsChecked="{Binding AllDrives}"
+                         AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.Drives'}"
+                         AutomationProperties.Name="{x:Static res:Strings.Editor_Drives}" />
+      </Grid>
+      <Grid Style="{StaticResource RV.SettingRow}">
+        <TextBlock VerticalAlignment="Center" Style="{StaticResource RV.Type.Body}" Text="{x:Static res:Strings.Editor_Printers}" />
+        <ui:ToggleSwitch Style="{StaticResource RV.Switch}" IsChecked="{Binding Printers}"
+                         AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.Printers'}"
+                         AutomationProperties.Name="{x:Static res:Strings.Editor_Printers}" />
+      </Grid>
+      <Grid Style="{StaticResource RV.SettingRow}">
+        <TextBlock VerticalAlignment="Center" Style="{StaticResource RV.Type.Body}" Text="{x:Static res:Strings.Editor_SmartCards}" />
+        <ui:ToggleSwitch Style="{StaticResource RV.Switch}" IsChecked="{Binding SmartCards}"
+                         AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.SmartCards'}"
+                         AutomationProperties.Name="{x:Static res:Strings.Editor_SmartCards}" />
+      </Grid>
+      <Grid Style="{StaticResource RV.SettingRow}">
+        <TextBlock VerticalAlignment="Center" Style="{StaticResource RV.Type.Body}" Text="{x:Static res:Strings.Editor_Ports}" />
+        <ui:ToggleSwitch Style="{StaticResource RV.Switch}" IsChecked="{Binding Ports}"
+                         AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.Ports'}"
+                         AutomationProperties.Name="{x:Static res:Strings.Editor_Ports}" />
+      </Grid>
+      <Grid Style="{StaticResource RV.SettingRow}">
+        <TextBlock VerticalAlignment="Center" Style="{StaticResource RV.Type.Body}" Text="{x:Static res:Strings.Editor_Microphone}" />
+        <ui:ToggleSwitch Style="{StaticResource RV.Switch}" IsChecked="{Binding Microphone}"
+                         AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.Microphone'}"
+                         AutomationProperties.Name="{x:Static res:Strings.Editor_Microphone}" />
+      </Grid>
+
+      <TextBlock Margin="{StaticResource RV.Gap.Top.M}" Style="{StaticResource RV.FormLabel}" Text="{x:Static res:Strings.Editor_Audio}" />
+      <StackPanel Margin="{StaticResource RV.Gap.Bottom.M}" Orientation="Horizontal">
+        <RadioButton Style="{StaticResource RV.Radio}" Content="{x:Static res:Strings.Audio_Local}"
+                     IsChecked="{Binding Audio, Converter={StaticResource EqualsToBoolean}, ConverterParameter={x:Static model:AudioPlayback.Local}}"
+                     AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.Audio.Local'}" />
+        <RadioButton Style="{StaticResource RV.Radio}" Content="{x:Static res:Strings.Audio_Remote}"
+                     IsChecked="{Binding Audio, Converter={StaticResource EqualsToBoolean}, ConverterParameter={x:Static model:AudioPlayback.Remote}}"
+                     AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.Audio.Remote'}" />
+        <RadioButton Style="{StaticResource RV.Radio}" Content="{x:Static res:Strings.Audio_None}"
+                     IsChecked="{Binding Audio, Converter={StaticResource EqualsToBoolean}, ConverterParameter={x:Static model:AudioPlayback.None}}"
+                     AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.Audio.None'}" />
+      </StackPanel>
+
+      <TextBlock Style="{StaticResource RV.FormLabel}" Text="{x:Static res:Strings.Editor_Keyboard}" />
+      <StackPanel Orientation="Horizontal">
+        <RadioButton Style="{StaticResource RV.Radio}" Content="{x:Static res:Strings.Keyboard_Local}"
+                     IsChecked="{Binding Keyboard, Converter={StaticResource EqualsToBoolean}, ConverterParameter={x:Static model:KeyboardHook.Local}}"
+                     AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.Keyboard.Local'}" />
+        <RadioButton Style="{StaticResource RV.Radio}" Content="{x:Static res:Strings.Keyboard_Remote}"
+                     IsChecked="{Binding Keyboard, Converter={StaticResource EqualsToBoolean}, ConverterParameter={x:Static model:KeyboardHook.Remote}}"
+                     AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.Keyboard.Remote'}" />
+        <RadioButton Style="{StaticResource RV.Radio}" Content="{x:Static res:Strings.Keyboard_FullScreenOnly}"
+                     IsChecked="{Binding Keyboard, Converter={StaticResource EqualsToBoolean}, ConverterParameter={x:Static model:KeyboardHook.FullScreenOnly}}"
+                     AutomationProperties.AutomationId="{Binding AutomationPrefix, StringFormat='{}{0}.Keyboard.FullScreenOnly'}" />
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,104 @@
+<UserControl x:Class="RemoteView.App.Views.Modals.ImportExportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:RemoteView.App.Controls"
+             xmlns:res="clr-namespace:RemoteView.App.Resources"
+             xmlns:vm="clr-namespace:RemoteView.App.ViewModels.Modals"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ImportExportViewModel}">
+  <!--
+    Settings → 가져오기/내보내기 (CM-09, CM-10): title and hint, then one card per task (icon · title and description ·
+    button): mRemoteNG import, .rdp import, and where the .rdp export is (the connection list's ⋯). A read-only session
+    shows a notice and turns the imports off.
+  -->
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="{StaticResource RV.Scroll.ContentMargin}">
+      <TextBlock Style="{StaticResource RV.SectionTitle}" Text="{x:Static res:Strings.Settings_Section_ImportExport}" />
+      <controls:KeepAllText Style="{StaticResource RV.WrapCaption}" Text="{x:Static res:Strings.ImportExport_Hint}" />
+
+      <Border Margin="{StaticResource RV.Gap.Top.M}" Style="{StaticResource RV.Notice}"
+              Visibility="{Binding IsReadOnly, Converter={StaticResource BoolToVisibility}}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <ui:SymbolIcon Margin="{StaticResource RV.Gap.Right.S}" VerticalAlignment="Top" FontSize="{StaticResource RV.Size.Icon}"
+                         Foreground="{DynamicResource RV.Color.Status.Connecting}" Symbol="Warning16" Filled="True" />
+          <controls:KeepAllText Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource RV.WrapCaption}"
+                                TextElement.Foreground="{DynamicResource RV.Color.TextPrimary}"
+                                Text="{x:Static res:Strings.ImportExport_ReadOnly}"
+                                AutomationProperties.AutomationId="Modal.Settings.ImportExport.ReadOnly" />
+        </Grid>
+      </Border>
+
+      <!-- mRemoteNG -->
+      <Border Margin="{StaticResource RV.Gap.Top.L}" Style="{StaticResource RV.Card}" Padding="{StaticResource RV.Card.InfoPadding}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <ui:SymbolIcon VerticalAlignment="Center" FontSize="{StaticResource RV.Size.IconLarge}"
+                         Foreground="{DynamicResource RV.Color.TextSecondary}" Symbol="DocumentDatabase24" />
+          <StackPanel Grid.Column="1" Margin="{StaticResource RV.Gap.Left.L}" VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource RV.Type.BodyStrong}" Text="{x:Static res:Strings.ImportExport_MremoteNgTitle}" />
+            <controls:KeepAllText Margin="{StaticResource RV.Gap.Top.XS}" Style="{StaticResource RV.WrapCaption}"
+                                  Text="{x:Static res:Strings.ImportExport_MremoteNgHint}" />
+          </StackPanel>
+          <ui:Button Grid.Column="2" Margin="{StaticResource RV.Gap.Left.L}" VerticalAlignment="Center" Style="{StaticResource RV.Button.Secondary}"
+                     Command="{Binding ImportMremoteNgCommand}" Content="{x:Static res:Strings.ImportExport_PickFile}"
+                     AutomationProperties.Name="{x:Static res:Strings.ImportExport_MremoteNgTitle}"
+                     AutomationProperties.AutomationId="Modal.Settings.Import.MremoteNg" />
+        </Grid>
+      </Border>
+
+      <!-- .rdp import -->
+      <Border Margin="{StaticResource RV.Gap.Top.S}" Style="{StaticResource RV.Card}" Padding="{StaticResource RV.Card.InfoPadding}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <ui:SymbolIcon VerticalAlignment="Center" FontSize="{StaticResource RV.Size.IconLarge}"
+                         Foreground="{DynamicResource RV.Color.TextSecondary}" Symbol="ArrowImport24" />
+          <StackPanel Grid.Column="1" Margin="{StaticResource RV.Gap.Left.L}" VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource RV.Type.BodyStrong}" Text="{x:Static res:Strings.ImportExport_RdpTitle}" />
+            <controls:KeepAllText Margin="{StaticResource RV.Gap.Top.XS}" Style="{StaticResource RV.WrapCaption}"
+                                  Text="{x:Static res:Strings.ImportExport_RdpHint}" />
+          </StackPanel>
+          <ui:Button Grid.Column="2" Margin="{StaticResource RV.Gap.Left.L}" VerticalAlignment="Center" Style="{StaticResource RV.Button.Secondary}"
+                     Command="{Binding ImportRdpCommand}" Content="{x:Static res:Strings.ImportExport_PickFile}"
+                     AutomationProperties.Name="{x:Static res:Strings.ImportExport_RdpTitle}"
+                     AutomationProperties.AutomationId="Modal.Settings.Import.Rdp" />
+        </Grid>
+      </Border>
+
+      <!-- .rdp export (from the connection list's selection) -->
+      <Border Margin="{StaticResource RV.Gap.Top.S}" Style="{StaticResource RV.Card}" Padding="{StaticResource RV.Card.InfoPadding}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <ui:SymbolIcon VerticalAlignment="Center" FontSize="{StaticResource RV.Size.IconLarge}"
+                         Foreground="{DynamicResource RV.Color.TextSecondary}" Symbol="ArrowExportLtr20" />
+          <StackPanel Grid.Column="1" Margin="{StaticResource RV.Gap.Left.L}" VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource RV.Type.BodyStrong}" Text="{x:Static res:Strings.ImportExport_ExportTitle}" />
+            <controls:KeepAllText Margin="{StaticResource RV.Gap.Top.XS}" Style="{StaticResource RV.WrapCaption}"
+                                  Text="{x:Static res:Strings.ImportExport_ExportHint}" />
+          </StackPanel>
+          <ui:Button Grid.Column="2" Margin="{StaticResource RV.Gap.Left.L}" VerticalAlignment="Center" Style="{StaticResource RV.Button.Secondary}"
+                     Command="{Binding OpenConnectionListCommand}" Content="{x:Static res:Strings.ImportExport_OpenList}"
+                     AutomationProperties.AutomationId="Modal.Settings.Export.OpenList" />
+        </Grid>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

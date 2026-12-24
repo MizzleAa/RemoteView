@@ -1,0 +1,91 @@
+<UserControl x:Class="RemoteView.App.Views.Modals.LayoutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:RemoteView.App.Controls"
+             xmlns:vm="clr-namespace:RemoteView.App.ViewModels.Modals"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:LayoutViewModel}">
+  <!--
+    LY-01 (S): five preset tiles (Snap Layouts style diagram + label + number key). The current preset is outlined in
+    the accent color and has the initial focus; arrows move between tiles, Enter/click or 1–5 apply and close. Presets
+    shape the main window only; while detached windows are open (LY-07) a row below merges them all back.
+  -->
+  <UserControl.InputBindings>
+    <KeyBinding Key="D1" Command="{Binding SelectNumberCommand}" CommandParameter="1" />
+    <KeyBinding Key="D2" Command="{Binding SelectNumberCommand}" CommandParameter="2" />
+    <KeyBinding Key="D3" Command="{Binding SelectNumberCommand}" CommandParameter="3" />
+    <KeyBinding Key="D4" Command="{Binding SelectNumberCommand}" CommandParameter="4" />
+    <KeyBinding Key="D5" Command="{Binding SelectNumberCommand}" CommandParameter="5" />
+    <KeyBinding Key="NumPad1" Command="{Binding SelectNumberCommand}" CommandParameter="1" />
+    <KeyBinding Key="NumPad2" Command="{Binding SelectNumberCommand}" CommandParameter="2" />
+    <KeyBinding Key="NumPad3" Command="{Binding SelectNumberCommand}" CommandParameter="3" />
+    <KeyBinding Key="NumPad4" Command="{Binding SelectNumberCommand}" CommandParameter="4" />
+    <KeyBinding Key="NumPad5" Command="{Binding SelectNumberCommand}" CommandParameter="5" />
+  </UserControl.InputBindings>
+
+  <StackPanel>
+    <ItemsControl Margin="{StaticResource RV.LayoutTiles.Margin}" Focusable="False" ItemsSource="{Binding Presets}"
+                  KeyboardNavigation.DirectionalNavigation="Cycle"
+                  AutomationProperties.AutomationId="Modal.Layout.Presets">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <UniformGrid Rows="1" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="{x:Type vm:LayoutPresetItem}">
+          <Button x:Name="Tile" Style="{StaticResource RV.LayoutTile}"
+                  Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                  CommandParameter="{Binding Preset}"
+                  controls:ModalFocus.IsInitial="{Binding IsCurrent}"
+                  ToolTip="{Binding Description}"
+                  AutomationProperties.AutomationId="{Binding AutomationId}"
+                  AutomationProperties.Name="{Binding Description}">
+            <!-- Number key (top right), diagram, label: three rows, so the number never touches the diagram. -->
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+              <TextBlock x:Name="Number" Grid.Row="0" Margin="{StaticResource RV.LayoutTile.NumberMargin}" HorizontalAlignment="Right"
+                         Style="{StaticResource RV.Type.Caption}" Foreground="{DynamicResource RV.Color.TextDisabled}" Text="{Binding NumberText}" />
+              <controls:LayoutDiagram x:Name="Diagram" Grid.Row="1" Width="{StaticResource RV.Size.LayoutDiagramWidth}" Height="{StaticResource RV.Size.LayoutDiagramHeight}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Fill="{DynamicResource RV.Color.Diagram}" Gap="{StaticResource RV.Size.LayoutDiagramGap}" Preset="{Binding Preset}" />
+              <TextBlock x:Name="Label" Grid.Row="2" Margin="{StaticResource RV.LayoutTile.LabelMargin}" HorizontalAlignment="Center" Style="{StaticResource RV.Type.Caption}"
+                         Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+            </Grid>
+          </Button>
+          <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsMouseOver, ElementName=Tile}" Value="True">
+              <Setter TargetName="Diagram" Property="Fill" Value="{DynamicResource RV.Color.TextSecondary}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+              <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource RV.Color.Accent}" />
+              <Setter TargetName="Diagram" Property="Fill" Value="{DynamicResource RV.Color.Accent}" />
+              <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource RV.Color.TextPrimary}" />
+            </DataTrigger>
+          </DataTemplate.Triggers>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- LY-07: only while detached windows are open. Their sessions come back as tabs of the main window, connected. -->
+    <StackPanel Margin="{StaticResource RV.Gap.Top.M}" Visibility="{Binding HasFloatingWindows, Converter={StaticResource BoolToVisibility}}">
+      <Border Height="{StaticResource RV.Size.HairlineHeight}" Margin="{StaticResource RV.Gap.Bottom.S}" Background="{DynamicResource RV.Color.Divider}" />
+      <Button Style="{StaticResource RV.Button.Action}" Command="{Binding MergeAllCommand}"
+              AutomationProperties.AutomationId="Modal.Layout.MergeAll" AutomationProperties.Name="{Binding MergeAllText}">
+        <StackPanel Orientation="Horizontal">
+          <ui:SymbolIcon VerticalAlignment="Center" FontSize="{StaticResource RV.Size.IconLarge}" Foreground="{DynamicResource RV.Color.TextSecondary}"
+                         Symbol="PictureInPictureExit20" />
+          <TextBlock Margin="{StaticResource RV.Gap.Left.M}" VerticalAlignment="Center" Style="{StaticResource RV.Type.Body}"
+                     Text="{Binding MergeAllText}" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

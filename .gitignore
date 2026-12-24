@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+artifacts/
+TestResults/
+publish/
+*.binlog
+
+# IDE
+.vs/
+*.user
+*.suo
+
+# Claude Code local state
+.claude/state/
+.claude/settings.local.json
+
+# Local MCP servers (may name internal hosts)
+.mcp.json
+
+# OS
+Thumbs.db
+desktop.ini

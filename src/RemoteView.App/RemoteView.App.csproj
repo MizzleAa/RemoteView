@@ -1,0 +1,104 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- WPF shell: sidebar, modals, theme, DI composition (docs/ARCHITECTURE.md §6, docs/plans/MVP.md §4.5). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>RemoteView.App</RootNamespace>
+    <AssemblyName>RemoteView.App</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\RemoteView.ico</ApplicationIcon>
+    <NeutralLanguage>ko-KR</NeutralLanguage>
+    <!--
+      WFO0003 asks WinForms apps to set DPI awareness in code. This is a WPF app (WinForms only hosts the RDP
+      ActiveX), and WPF takes Per-Monitor V2 awareness from app.manifest.
+    -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <!-- Source-generated P/Invoke ([LibraryImport], Interop/NativeMethods.cs) pins out parameters. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!--
+      The WebView2 package's own targets add one more copy of the x64 loader as content (runtimes\win-x64\native, for
+      AnyCPU apps). NuGet's runtime assets already place it — in the output's runtimes folder, and at the root of a
+      win-x64 publish, which then shipped it twice (195 KB). Only that extra content copy is dropped; the loader NuGet
+      places stays.
+    -->
+    <WebView2NeverCopyLoaderDllToOutputDirectory>true</WebView2NeverCopyLoaderDllToOutputDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms/Drawing global usings clash with WPF (Button, Color, …) and Core model names (ColorDepth). -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RemoteView.Core\RemoteView.Core.csproj" />
+    <ProjectReference Include="..\RemoteView.Infrastructure\RemoteView.Infrastructure.csproj" />
+    <ProjectReference Include="..\RemoteView.Rdp\RemoteView.Rdp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <!--
+      In-app Google Remote sessions (GR step 3, ADR-0006). Its types stay inside RemoteView.App.GoogleRemote, behind
+      classes that only an in-app session loads: starting the app, RDP and browser window sessions never load
+      Microsoft.Web.WebView2.* (UI test WebViewHostTests checks the loaded assemblies).
+    -->
+    <PackageReference Include="Microsoft.Web.WebView2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\RemoteView.ico" />
+  </ItemGroup>
+
+  <!--
+    UI strings (Korean). The strongly typed class is generated at build time from the .resx (no Visual Studio designer
+    file): GenerateResource writes it to obj and adds it to Compile.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\Strings.resx">
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>RemoteView.App.Resources</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.g.cs</StronglyTypedFileName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <!--
+    XAML that references local types is compiled against a temporary assembly (the "*_wpftmp" project), which only runs
+    CoreCompile. Generate the strings class there as well, before it compiles.
+  -->
+  <Target Name="RvGenerateStringsForWpfTemporaryAssembly"
+          BeforeTargets="CoreCompile"
+          DependsOnTargets="PrepareResourceNames;ResGen"
+          Condition="$(MSBuildProjectName.EndsWith('_wpftmp'))" />
+
+  <!--
+    Light (D14): of the WebView2 package the app ships what the WPF control needs on x64 — Core, Wpf (and the small WinForms
+    assembly the dependency manifest lists) and the x64 loader. Not the loaders of other architectures (the app is x64
+    only) nor the API documentation files.
+  -->
+  <Target Name="RvTrimWebView2RuntimeLoaders" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)"
+                                    Condition="'%(RuntimeTargetsCopyLocalItems.NuGetPackageId)' == 'Microsoft.Web.WebView2' And '%(RuntimeTargetsCopyLocalItems.RuntimeIdentifier)' != 'win-x64'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="RvTrimWebView2Docs" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)"
+                               Condition="'%(ReferenceCopyLocalPaths.Extension)' == '.xml' And $([System.String]::Copy('%(ReferenceCopyLocalPaths.Filename)').StartsWith('Microsoft.Web.WebView2'))" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="RemoteView.App.Tests" />
+  </ItemGroup>
+
+</Project>

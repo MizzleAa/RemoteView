@@ -1,0 +1,32 @@
+{
+  "Version": "1.0.0-rvtest",
+  "TUN": false,
+  "BackendState": "NeedsLogin",
+  "HaveNodeKey": false,
+  "AuthURL": "https://login.tailscale.com/a/rv-test-0000",
+  "TailscaleIPs": null,
+  "Self": {
+    "ID": "",
+    "PublicKey": "nodekey:0000000000000000000000000000000000000000000000000000000000000000",
+    "HostName": "RV-TEST-A",
+    "DNSName": "",
+    "OS": "windows",
+    "UserID": 0,
+    "TailscaleIPs": null,
+    "Addrs": [],
+    "CurAddr": "",
+    "Relay": "",
+    "Created": "0001-01-01T00:00:00Z",
+    "LastSeen": "0001-01-01T00:00:00Z",
+    "Online": false
+  },
+  "Health": [
+    "rv-test health message: logged out"
+  ],
+  "MagicDNSSuffix": "",
+  "CurrentTailnet": null,
+  "CertDomains": null,
+  "Peer": null,
+  "User": null,
+  "ClientVersion": null
+}

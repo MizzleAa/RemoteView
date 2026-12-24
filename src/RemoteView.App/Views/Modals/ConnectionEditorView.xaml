@@ -1,0 +1,237 @@
+<UserControl x:Class="RemoteView.App.Views.Modals.ConnectionEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:RemoteView.App.Controls"
+             xmlns:core="clr-namespace:RemoteView.Core.Services;assembly=RemoteView.Core"
+             xmlns:editor="clr-namespace:RemoteView.App.ViewModels.Modals.Editor"
+             xmlns:model="clr-namespace:RemoteView.Core.Model;assembly=RemoteView.Core"
+             xmlns:sections="clr-namespace:RemoteView.App.Views.Modals.Editor"
+             xmlns:res="clr-namespace:RemoteView.App.Resources"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=editor:ConnectionEditorViewModel}">
+  <!--
+    CM-01, GR-01 (M). On top, the kind of connection: RDP | Google 원격 for a new connection, read-only "Google 원격" for
+    one that exists (above the sections, so it never moves when the form below changes).
+    RDP: left navigation 기본 · 디스플레이 · 로컬 리소스 · 보안. The basic section is enough to connect; its credentials use
+    the shared "자격 증명 선택" (CM-07). The other sections start with "상위 설정 사용" and show where the inherited values
+    come from (the section views are shared with the folder editor).
+    Google 원격: one section, no navigation — name, device link (with [클립보드의 링크 사용] when the clipboard holds one),
+    a notice when the WebView2 runtime is missing, folder and description. No way of opening (always in the app,
+    2026-12-21) and no credentials.
+  -->
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- 연결 종류: a selector like '모두 | 최근' (a new connection only), one named group for screen readers. -->
+    <controls:ChoiceGroup Margin="{StaticResource RV.Gap.Bottom.M}" Orientation="Horizontal"
+                          Visibility="{Binding CanChangeProtocol, Converter={StaticResource BoolToVisibility}}"
+                          AutomationProperties.Name="{x:Static res:Strings.Editor_Protocol}"
+                          AutomationProperties.AutomationId="Modal.ConnectionEditor.Protocol">
+      <RadioButton GroupName="ConnectionProtocol" Style="{StaticResource RV.SelectorItem}"
+                   IsChecked="{Binding Protocol, Converter={StaticResource EqualsToBoolean}, ConverterParameter={x:Static model:ConnectionProtocol.Rdp}}"
+                   AutomationProperties.Name="{x:Static res:Strings.Protocol_Rdp}"
+                   AutomationProperties.AutomationId="Modal.ConnectionEditor.Protocol.Rdp">
+        <StackPanel Orientation="Horizontal">
+          <ui:SymbolIcon VerticalAlignment="Center" FontSize="{StaticResource RV.Size.Icon}" Symbol="Desktop16" />
+          <TextBlock Margin="{StaticResource RV.Gap.Left.S}" VerticalAlignment="Center" Text="{x:Static res:Strings.Protocol_Rdp}" />
+        </StackPanel>
+      </RadioButton>
+      <RadioButton GroupName="ConnectionProtocol" Style="{StaticResource RV.SelectorItem}"
+                   IsChecked="{Binding Protocol, Converter={StaticResource EqualsToBoolean}, ConverterParameter={x:Static model:ConnectionProtocol.GoogleRemote}}"
+                   AutomationProperties.Name="{x:Static res:Strings.Protocol_GoogleRemote}"
+                   AutomationProperties.AutomationId="Modal.ConnectionEditor.Protocol.GoogleRemote">
+        <StackPanel Orientation="Horizontal">
+          <ui:SymbolIcon VerticalAlignment="Center" FontSize="{StaticResource RV.Size.Icon}" Symbol="Globe16" />
+          <TextBlock Margin="{StaticResource RV.Gap.Left.S}" VerticalAlignment="Center" Text="{x:Static res:Strings.Protocol_GoogleRemote}" />
+        </StackPanel>
+      </RadioButton>
+    </controls:ChoiceGroup>
+
+    <!-- 연결 종류, read-only: an existing Google 원격 connection (or a Google 원격 session being saved). -->
+    <Grid MinHeight="{StaticResource RV.Size.Control}" Margin="{StaticResource RV.Gap.Bottom.M}"
+          Visibility="{Binding ShowsProtocolText, Converter={StaticResource BoolToVisibility}}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <ui:SymbolIcon VerticalAlignment="Center" FontSize="{StaticResource RV.Size.Icon}"
+                     Foreground="{DynamicResource RV.Color.TextSecondary}" Symbol="Globe16" />
+      <TextBlock Grid.Column="1" Margin="{StaticResource RV.Gap.Left.S}" VerticalAlignment="Center"
+                 Style="{StaticResource RV.Type.BodyStrong}" Text="{Binding ProtocolText}"
+                 AutomationProperties.AutomationId="Modal.ConnectionEditor.ProtocolText" />
+      <TextBlock Grid.Column="2" Margin="{StaticResource RV.Gap.Left.M}" VerticalAlignment="Center"
+                 Style="{StaticResource RV.Type.Caption}" Text="{x:Static res:Strings.Editor_ProtocolFixedHint}"
+                 TextTrimming="CharacterEllipsis" />
+    </Grid>
+
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="{StaticResource RV.Column.EditorNav}" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+
+      <ListBox Style="{StaticResource RV.NavList}" ItemsSource="{Binding Sections}" SelectedValue="{Binding SelectedSection}"
+               Visibility="{Binding ShowsNavigation, Converter={StaticResource BoolToVisibility}}"
+               AutomationProperties.AutomationId="Modal.ConnectionEditor.Nav" />
+
+      <!-- The sections. Google 원격 has no navigation: its one section takes the whole width. -->
+      <Grid>
+        <Grid.Style>
+          <Style TargetType="Grid">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Margin" Value="{StaticResource RV.Gap.Left.XL}" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding ShowsNavigation}" Value="False">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Margin" Value="0" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Grid.Style>
+
+        <!-- 기본 -->
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                      Visibility="{Binding SelectedSection, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static editor:EditorSection.Basic}}"
+                      AutomationProperties.AutomationId="Modal.ConnectionEditor.BasicScroll">
+          <StackPanel Margin="{StaticResource RV.Scroll.ContentMargin}">
+            <controls:FormField IsRequired="True" Label="{x:Static res:Strings.Editor_Name}">
+              <ui:TextBox controls:ModalFocus.IsInitial="True" PlaceholderText="{Binding NamePlaceholder}"
+                          Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                          AutomationProperties.AutomationId="Modal.ConnectionEditor.Name" />
+            </controls:FormField>
+
+            <!-- RDP: host and port. -->
+            <Grid Visibility="{Binding IsGoogleRemote, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="{StaticResource RV.Column.Gap}" />
+                <ColumnDefinition Width="{StaticResource RV.Column.Port}" />
+              </Grid.ColumnDefinitions>
+              <!-- [Tailscale 기기] on the label line (VP-02, every RDP connection — review fix m4): the form does not get taller. -->
+              <controls:FormField IsRequired="True" Label="{x:Static res:Strings.Editor_Host}">
+                <controls:FormField.Accessory>
+                  <ui:Button Style="{StaticResource RV.Button.Link}" Command="{Binding PickTailscaleDeviceCommand}"
+                             Content="{x:Static res:Strings.TailscaleDevices_Pick}"
+                             ToolTip="{x:Static res:Strings.TailscaleDevices_PickToolTip}"
+                             ToolTipService.InitialShowDelay="{StaticResource RV.ToolTip.Delay}"
+                             Visibility="{Binding ShowsTailscalePicker, Converter={StaticResource BoolToVisibility}}"
+                             AutomationProperties.AutomationId="Modal.ConnectionEditor.PickTailscaleDevice">
+                    <ui:Button.Icon>
+                      <ui:SymbolIcon Symbol="Desktop16" />
+                    </ui:Button.Icon>
+                  </ui:Button>
+                </controls:FormField.Accessory>
+                <ui:TextBox x:Name="HostBox" PlaceholderText="{x:Static res:Strings.Editor_HostPlaceholder}"
+                            Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}"
+                            AutomationProperties.AutomationId="Modal.ConnectionEditor.Host" />
+              </controls:FormField>
+              <controls:FormField Grid.Column="2" Label="{x:Static res:Strings.Editor_Port}">
+                <ui:TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}"
+                            AutomationProperties.AutomationId="Modal.ConnectionEditor.Port" />
+              </controls:FormField>
+            </Grid>
+
+            <!--
+              Google 원격: the device link (empty: the device list) and a missing WebView2 runtime. No way of opening to
+              choose: every Google Remote connection opens in the app (2026-12-21, DESIGN-SYSTEM §3.2).
+            -->
+            <StackPanel Visibility="{Binding IsGoogleRemote, Converter={StaticResource BoolToVisibility}}">
+              <controls:FormField Hint="{Binding DeviceUrlHint}" Label="{x:Static res:Strings.Editor_DeviceUrl}">
+                <controls:FormField.Accessory>
+                  <ui:Button Style="{StaticResource RV.Button.Link}" Command="{Binding UseClipboardLinkCommand}"
+                             Click="OnUseClipboardLinkClick"
+                             Content="{x:Static res:Strings.GoogleRemote_UseClipboardLink}"
+                             Visibility="{Binding ShowsClipboardOffer, Converter={StaticResource BoolToVisibility}}"
+                             AutomationProperties.AutomationId="Modal.ConnectionEditor.DeviceUrlFromClipboard">
+                    <ui:Button.Icon>
+                      <ui:SymbolIcon Symbol="ClipboardPaste16" />
+                    </ui:Button.Icon>
+                  </ui:Button>
+                </controls:FormField.Accessory>
+                <ui:TextBox x:Name="DeviceUrlBox" MaxLength="{x:Static core:GoogleRemoteLink.MaxTextLength}"
+                            PlaceholderText="{x:Static res:Strings.Editor_DeviceUrlPlaceholder}"
+                            Text="{Binding DeviceUrlText, UpdateSourceTrigger=PropertyChanged}"
+                            AutomationProperties.AutomationId="Modal.ConnectionEditor.DeviceUrl" />
+              </controls:FormField>
+
+              <!-- This PC has no WebView2 runtime (the app opens Google Remote with it): the components modal over this one. -->
+              <Border Margin="{StaticResource RV.Gap.Bottom.M}" Style="{StaticResource RV.Notice}"
+                      Visibility="{Binding MissingComponentNotice, Converter={StaticResource NotEmptyToVisibility}}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <ui:SymbolIcon Margin="{StaticResource RV.Gap.Right.S}" VerticalAlignment="Center" FontSize="{StaticResource RV.Size.Icon}"
+                                 Foreground="{DynamicResource RV.Color.Status.Connecting}" Symbol="Warning16" Filled="True" />
+                  <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource RV.Type.Caption}" Foreground="{DynamicResource RV.Color.TextPrimary}"
+                             Text="{Binding MissingComponentNotice}" TextWrapping="Wrap"
+                             AutomationProperties.AutomationId="Modal.ConnectionEditor.ComponentNotice" />
+                  <ui:Button Grid.Column="2" Margin="{StaticResource RV.Gap.Left.M}" VerticalAlignment="Center" Style="{StaticResource RV.Button.Link}"
+                             Command="{Binding ShowComponentsCommand}" Content="{x:Static res:Strings.GoogleRemote_CheckComponents}"
+                             AutomationProperties.AutomationId="Modal.ConnectionEditor.ComponentNotice.Open" />
+                </Grid>
+              </Border>
+            </StackPanel>
+
+            <!-- Folder and description share a row so the whole basic form fits without scrolling. -->
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="{StaticResource RV.Column.Gap}" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <controls:FormField Label="{x:Static res:Strings.Editor_Folder}">
+                <ComboBox DisplayMemberPath="Label" ItemsSource="{Binding Folders}" SelectedItem="{Binding SelectedFolder}"
+                          ItemContainerStyle="{StaticResource RV.ComboItem.Labeled}"
+                          AutomationProperties.AutomationId="Modal.ConnectionEditor.Folder" />
+              </controls:FormField>
+              <controls:FormField Grid.Column="2" Label="{x:Static res:Strings.Editor_Description}">
+                <ui:TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                            AutomationProperties.AutomationId="Modal.ConnectionEditor.Description" />
+              </controls:FormField>
+            </Grid>
+
+            <!-- RDP credentials: how the account is obtained, then the account (CM-07). -->
+            <Border Visibility="{Binding IsGoogleRemote, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+              <sections:CredentialsSectionView DataContext="{Binding Credentials}" />
+            </Border>
+
+            <!-- Google 원격: the Google pages ask for the account and the PIN (GR-08). -->
+            <controls:KeepAllText Style="{StaticResource RV.FormHint}" Text="{x:Static res:Strings.Editor_GoogleNoSecrets}"
+                                  Visibility="{Binding IsGoogleRemote, Converter={StaticResource BoolToVisibility}}"
+                                  AutomationProperties.AutomationId="Modal.ConnectionEditor.GoogleNoSecrets" />
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- 디스플레이 -->
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                      Visibility="{Binding SelectedSection, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static editor:EditorSection.Display}}">
+          <sections:DisplaySectionView Margin="{StaticResource RV.Scroll.ContentMargin}" DataContext="{Binding Display}" />
+        </ScrollViewer>
+
+        <!-- 로컬 리소스 -->
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                      Visibility="{Binding SelectedSection, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static editor:EditorSection.Resources}}">
+          <sections:ResourcesSectionView Margin="{StaticResource RV.Scroll.ContentMargin}" DataContext="{Binding Resources}" />
+        </ScrollViewer>
+
+        <!-- 보안 -->
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                      Visibility="{Binding SelectedSection, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static editor:EditorSection.Security}}">
+          <sections:SecuritySectionView Margin="{StaticResource RV.Scroll.ContentMargin}" DataContext="{Binding Security}" />
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,219 @@
+<UserControl x:Class="RemoteView.App.Views.Sessions.SessionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:RemoteView.App.Controls"
+             xmlns:res="clr-namespace:RemoteView.App.Resources"
+             xmlns:sessions="clr-namespace:RemoteView.App.Sessions"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=sessions:SessionViewModel}"
+             Focusable="False"
+             AutomationProperties.AutomationId="Session"
+             AutomationProperties.Name="{Binding Title}">
+  <!--
+    One session (DESIGN-SYSTEM §2.3, §2.6, §6). The host goes into Root below the status screen, created once by the
+    code-behind for the session's kind: RDP a WindowsFormsHost (Child = the session's RdpHostPanel); an in-app Google Remote
+    session (B) its WebView2 (Session.WebHost); a Google Remote browser window (A) has no host at all — its remote desktop
+    is outside the app and the status screen is its placeholder. The host and the status screen never overlap: the host is
+    Hidden (it keeps its size, so the remote desktop is sized for the pane) whenever the status screen shows. Created once
+    per session and never recreated.
+  -->
+  <UserControl.Resources>
+    <!--
+      Buttons whose weight depends on the case: the accent one is the one most likely to help, exactly one per screen.
+      [창으로 이동] has no such style: the app never leads to the browser, so it is always a secondary choice (user
+      decisions 2026-12-21, DESIGN-SYSTEM §2.6), and no status screen offers [브라우저로 열기] at all — the emergency browser
+      window is the session actions' only (review fix n4 of 2026-12-21). [앱 안에서 다시 열기] — the way back of an
+      emergency browser window — is always the accent.
+    -->
+    <Style x:Key="StatusReconnect" BasedOn="{StaticResource RV.Button.Secondary}" TargetType="{x:Type ui:Button}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsReconnectPrimary}" Value="True">
+          <Setter Property="Appearance" Value="Primary" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="StatusComponents" BasedOn="{StaticResource RV.Button.Secondary}" TargetType="{x:Type ui:Button}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsComponentsPrimary}" Value="True">
+          <Setter Property="Appearance" Value="Primary" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="StatusPrimary" BasedOn="{StaticResource RV.Button.Secondary}" TargetType="{x:Type ui:Button}">
+      <Setter Property="Appearance" Value="Primary" />
+    </Style>
+    <!--
+      Tailscale hint (VP-03, DESIGN-SYSTEM §2.7): [Tailscale 열기] and [Tailscale 받기] are the accent on the error screen
+      (a state of this PC; no Tailscale at all — user decision 2026-12-21) and secondary before [취소] while connecting.
+      [외부 접속 준비] is always secondary (RV.Button.Secondary).
+    -->
+    <Style x:Key="StatusOpenTailscale" BasedOn="{StaticResource RV.Button.Secondary}" TargetType="{x:Type ui:Button}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsOpenTailscalePrimary}" Value="True">
+          <Setter Property="Appearance" Value="Primary" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="StatusDownloadTailscale" BasedOn="{StaticResource RV.Button.Secondary}" TargetType="{x:Type ui:Button}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsDownloadTailscalePrimary}" Value="True">
+          <Setter Property="Appearance" Value="Primary" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+  </UserControl.Resources>
+
+  <Grid x:Name="Root">
+    <Border x:Name="StatusScreen" Background="{DynamicResource RV.Color.Surface}"
+            Visibility="{Binding ShowsRemote, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"
+            AutomationProperties.AutomationId="SessionStatus">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <!-- The texts keep the status screen's width (440); the button row stays on one line and may be wider (DESIGN-SYSTEM §2.3). -->
+        <StackPanel Margin="{StaticResource RV.Inset.XL}" HorizontalAlignment="Center" VerticalAlignment="Center">
+
+          <!-- Glyph: progress ring while connecting, a plug when ended, a warning on error, a window for a browser window. -->
+          <Grid Height="{StaticResource RV.Size.StatusGlyph}" HorizontalAlignment="Center">
+            <ui:ProgressRing x:Name="Progress" Width="{StaticResource RV.Size.ProgressRing}" Height="{StaticResource RV.Size.ProgressRing}"
+                             IsIndeterminate="True"
+                             Visibility="{Binding Screen, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static sessions:SessionScreen.Progress}}" />
+            <ui:SymbolIcon FontSize="{StaticResource RV.Size.StatusGlyph}" Foreground="{DynamicResource RV.Color.TextSecondary}"
+                           Symbol="PlugDisconnected24"
+                           Visibility="{Binding Screen, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static sessions:SessionScreen.Disconnected}}" />
+            <ui:SymbolIcon FontSize="{StaticResource RV.Size.StatusGlyph}" Foreground="{DynamicResource RV.Color.Status.Error}"
+                           Filled="True" Symbol="ErrorCircle24"
+                           Visibility="{Binding Screen, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static sessions:SessionScreen.Error}}" />
+            <ui:SymbolIcon FontSize="{StaticResource RV.Size.StatusGlyph}" Foreground="{DynamicResource RV.Color.TextSecondary}"
+                           Symbol="WindowArrowUp24"
+                           Visibility="{Binding Screen, Converter={StaticResource EqualsToVisibility}, ConverterParameter={x:Static sessions:SessionScreen.External}}"
+                           AutomationProperties.AutomationId="SessionStatus.External" />
+          </Grid>
+
+          <!-- Korean wraps between words only (KeepAllText), never inside a word. -->
+          <controls:KeepAllText Margin="{StaticResource RV.Gap.Top.L}" MaxWidth="{StaticResource RV.Size.StatusScreenWidth}"
+                                HorizontalAlignment="Center" TextAlignment="Center"
+                                Text="{Binding StatusTitle}"
+                                TextElement.FontFamily="{StaticResource RV.FontFamily.Display}"
+                                TextElement.FontSize="{StaticResource RV.FontSize.Subtitle}"
+                                TextElement.FontWeight="SemiBold"
+                                TextElement.Foreground="{DynamicResource RV.Color.TextPrimary}"
+                                AutomationProperties.AutomationId="SessionStatus.Title" />
+          <TextBlock Margin="{StaticResource RV.Gap.Top.XS}" MaxWidth="{StaticResource RV.Size.StatusScreenWidth}" HorizontalAlignment="Center"
+                     Style="{StaticResource RV.Type.BodySecondary}"
+                     Text="{Binding Address}" TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                     AutomationProperties.AutomationId="SessionStatus.Host" />
+          <controls:KeepAllText Margin="{StaticResource RV.Gap.Top.M}" MaxWidth="{StaticResource RV.Size.StatusScreenWidth}"
+                                HorizontalAlignment="Center" TextAlignment="Center"
+                                Text="{Binding StatusDetail}"
+                                TextElement.FontSize="{StaticResource RV.FontSize.Caption}"
+                                TextElement.Foreground="{DynamicResource RV.Color.TextSecondary}"
+                                Visibility="{Binding StatusDetail, Converter={StaticResource NotEmptyToVisibility}}"
+                                AutomationProperties.AutomationId="SessionStatus.Detail" />
+          <!--
+            Tailscale hint (VP-03, DESIGN-SYSTEM §2.7): under the Windows description, above the error code — why a connection
+            to a Tailscale address may not work. Only on the connecting and the error screen of such an RDP session.
+          -->
+          <Border Margin="{StaticResource RV.Gap.Top.M}" MaxWidth="{StaticResource RV.Size.StatusScreenWidth}" HorizontalAlignment="Center"
+                  Style="{StaticResource RV.Notice}"
+                  Visibility="{Binding ShowsTailscaleHint, Converter={StaticResource BoolToVisibility}}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <ui:SymbolIcon Margin="{StaticResource RV.Gap.Right.S}" VerticalAlignment="Top" FontSize="{StaticResource RV.Size.Icon}"
+                             Foreground="{DynamicResource RV.Color.Status.Connecting}" Filled="True" Symbol="Warning16" />
+              <controls:KeepAllText Grid.Column="1" Text="{Binding TailscaleHintText}"
+                                    TextElement.FontSize="{StaticResource RV.FontSize.Caption}"
+                                    TextElement.Foreground="{DynamicResource RV.Color.TextPrimary}"
+                                    AutomationProperties.AutomationId="SessionStatus.TailscaleHint" />
+            </Grid>
+          </Border>
+          <TextBlock Margin="{StaticResource RV.Gap.Top.XS}" MaxWidth="{StaticResource RV.Size.StatusScreenWidth}" HorizontalAlignment="Center"
+                     Style="{StaticResource RV.Type.Caption}"
+                     Foreground="{DynamicResource RV.Color.TextDisabled}"
+                     Text="{Binding StatusCode}" TextAlignment="Center"
+                     Visibility="{Binding StatusCode, Converter={StaticResource NotEmptyToVisibility}}"
+                     AutomationProperties.AutomationId="SessionStatus.Code" />
+
+          <!--
+            Actions, one row: once ended (or on a browser window's placeholder) the buttons that help, the accent one first,
+            then [닫기]; while connecting [취소] — after [Tailscale 열기|받기] (secondary) when there is a Tailscale hint, alone
+            otherwise. [앱 안에서 다시 열기] [창으로 이동] [구성 요소 확인] [Tailscale 열기] [Tailscale 받기]
+            [다시 연결|다시 열기] [외부 접속 준비] [편집] [닫기] [취소]. [앱 안에서 다시 열기] is only for a browser window
+            (A); the Tailscale buttons only for an RDP session to a Tailscale address (VP-03). The code-behind's first focus
+            (FocusContent) follows this order; a source test keeps the two the same. Without a button (before the connection
+            starts, while it ends) the row keeps its place — Hidden, one button high — so the texts, centered with it, do not
+            jump when [취소] appears.
+          -->
+          <StackPanel MinHeight="{StaticResource RV.Size.Control}" Margin="{StaticResource RV.Gap.Top.XL}"
+                      HorizontalAlignment="Center" Orientation="Horizontal"
+                      Visibility="{Binding ShowsStatusButtons, Converter={StaticResource BoolToVisibility}, ConverterParameter=Hidden}">
+            <ui:Button x:Name="ReopenInAppButton" Margin="{StaticResource RV.Gap.Right.S}" Style="{StaticResource StatusPrimary}"
+                       Command="{Binding ReopenInAppCommand}" Content="{x:Static res:Strings.Session_ReopenInApp}"
+                       Visibility="{Binding ShowsReopenInApp, Converter={StaticResource BoolToVisibility}}"
+                       AutomationProperties.AutomationId="SessionStatus.ReopenInApp">
+              <ui:Button.Icon>
+                <ui:SymbolIcon Symbol="TabDesktopArrowClockwise20" />
+              </ui:Button.Icon>
+            </ui:Button>
+            <ui:Button x:Name="BringToFrontButton" Margin="{StaticResource RV.Gap.Right.S}" Style="{StaticResource RV.Button.Secondary}"
+                       Command="{Binding BringToFrontCommand}" Content="{x:Static res:Strings.Session_BringToFront}"
+                       Visibility="{Binding ShowsBringToFront, Converter={StaticResource BoolToVisibility}}"
+                       AutomationProperties.AutomationId="SessionStatus.BringToFront">
+              <ui:Button.Icon>
+                <ui:SymbolIcon Symbol="WindowArrowUp20" />
+              </ui:Button.Icon>
+            </ui:Button>
+            <ui:Button x:Name="ComponentsButton" Margin="{StaticResource RV.Gap.Right.S}" Style="{StaticResource StatusComponents}"
+                       Command="{Binding ShowComponentsCommand}" Content="{x:Static res:Strings.Session_Components}"
+                       Visibility="{Binding ShowsComponents, Converter={StaticResource BoolToVisibility}}"
+                       AutomationProperties.AutomationId="SessionStatus.Components" />
+            <ui:Button x:Name="OpenTailscaleButton" Margin="{StaticResource RV.Gap.Right.S}" Style="{StaticResource StatusOpenTailscale}"
+                       Command="{Binding OpenTailscaleCommand}" Content="{x:Static res:Strings.Session_OpenTailscale}"
+                       Visibility="{Binding ShowsOpenTailscale, Converter={StaticResource BoolToVisibility}}"
+                       AutomationProperties.AutomationId="SessionStatus.OpenTailscale">
+              <ui:Button.Icon>
+                <ui:SymbolIcon Symbol="Open20" />
+              </ui:Button.Icon>
+            </ui:Button>
+            <ui:Button x:Name="DownloadTailscaleButton" Margin="{StaticResource RV.Gap.Right.S}" Style="{StaticResource StatusDownloadTailscale}"
+                       Command="{Binding DownloadTailscaleCommand}" Content="{x:Static res:Strings.Session_DownloadTailscale}"
+                       Visibility="{Binding ShowsDownloadTailscale, Converter={StaticResource BoolToVisibility}}"
+                       AutomationProperties.AutomationId="SessionStatus.DownloadTailscale">
+              <ui:Button.Icon>
+                <ui:SymbolIcon Symbol="ArrowDownload20" />
+              </ui:Button.Icon>
+            </ui:Button>
+            <ui:Button x:Name="ReconnectButton" Margin="{StaticResource RV.Gap.Right.S}" Style="{StaticResource StatusReconnect}"
+                       Command="{Binding ReconnectCommand}" Content="{Binding ReconnectText}"
+                       Visibility="{Binding ShowsReconnect, Converter={StaticResource BoolToVisibility}}"
+                       AutomationProperties.AutomationId="SessionStatus.Reconnect">
+              <ui:Button.Icon>
+                <ui:SymbolIcon Symbol="ArrowClockwise20" />
+              </ui:Button.Icon>
+            </ui:Button>
+            <ui:Button x:Name="RemoteAccessGuideButton" Margin="{StaticResource RV.Gap.Right.S}" Style="{StaticResource RV.Button.Secondary}"
+                       Command="{Binding ShowRemoteAccessGuideCommand}" Content="{x:Static res:Strings.RemoteAccess_Guide}"
+                       Visibility="{Binding ShowsRemoteAccessGuide, Converter={StaticResource BoolToVisibility}}"
+                       AutomationProperties.AutomationId="SessionStatus.RemoteAccessGuide" />
+            <ui:Button Margin="{StaticResource RV.Gap.Right.S}" Style="{StaticResource RV.Button.Secondary}"
+                       Command="{Binding EditCommand}" Content="{Binding EditText}"
+                       Visibility="{Binding ShowsEdit, Converter={StaticResource BoolToVisibility}}"
+                       AutomationProperties.AutomationId="SessionStatus.Edit" />
+            <ui:Button Style="{StaticResource RV.Button.Secondary}" Command="{Binding CloseCommand}"
+                       Content="{x:Static res:Strings.Common_Close}"
+                       Visibility="{Binding ShowsStatusActions, Converter={StaticResource BoolToVisibility}}"
+                       AutomationProperties.AutomationId="SessionStatus.Close" />
+            <ui:Button x:Name="CancelButton" Style="{StaticResource RV.Button.Secondary}" Command="{Binding CancelCommand}"
+                       Content="{x:Static res:Strings.Common_Cancel}"
+                       Visibility="{Binding CanCancel, Converter={StaticResource BoolToVisibility}}"
+                       AutomationProperties.AutomationId="SessionStatus.Cancel" />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

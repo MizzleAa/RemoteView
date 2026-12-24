@@ -1,0 +1,82 @@
+<ui:FluentWindow x:Class="RemoteView.App.Views.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:shell="clr-namespace:RemoteView.App.Views.Shell"
+                 xmlns:vm="clr-namespace:RemoteView.App.ViewModels"
+                 mc:Ignorable="d"
+                 d:DataContext="{d:DesignInstance Type=vm:ShellViewModel}"
+                 Title="{Binding Title}"
+                 Width="{StaticResource RV.Window.Width}"
+                 Height="{StaticResource RV.Window.Height}"
+                 MinWidth="{StaticResource RV.Window.MinWidth}"
+                 MinHeight="{StaticResource RV.Window.MinHeight}"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="None"
+                 WindowCornerPreference="Round"
+                 WindowStartupLocation="CenterScreen"
+                 FontFamily="{StaticResource RV.FontFamily}"
+                 Icon="/Assets/RemoteView.ico"
+                 AutomationProperties.AutomationId="MainWindow">
+  <!--
+    Shell (ADR-0005, DESIGN-SYSTEM §2): title bar 32 / [left sidebar 48 | session area]. The session area is a layer with
+    a 1px divider on its left and top edge and holds the layout host (panes, tab strips, sessions). No WPF content is
+    ever placed over a session (airspace): the empty state replaces the layout host while there are no sessions.
+    No system backdrop here (M0 V1, DESIGN-SYSTEM §6): with Mica DWM treats the whole client area as glass and the
+    GDI-drawn remote desktop (alpha 0) lets the backdrop show through. The root grid paints the solid window background
+    (WPF-UI may reset Window.Background when the theme changes). Modals keep Mica.
+  -->
+  <ui:FluentWindow.InputBindings>
+    <KeyBinding Key="K" Modifiers="Control" Command="{Binding OpenConnectionsCommand}" />
+    <KeyBinding Key="N" Modifiers="Control" Command="{Binding NewConnectionCommand}" />
+    <KeyBinding Key="Q" Modifiers="Control" Command="{Binding QuickConnectCommand}" />
+    <KeyBinding Key="L" Modifiers="Control" Command="{Binding OpenLayoutCommand}" />
+    <KeyBinding Key="OemPeriod" Modifiers="Control" Command="{Binding OpenSessionActionsCommand}" />
+    <KeyBinding Key="F11" Command="{Binding ToggleFullScreenCommand}" />
+    <KeyBinding Key="OemComma" Modifiers="Control" Command="{Binding OpenSettingsCommand}" />
+    <KeyBinding Key="Tab" Modifiers="Control" Command="{Binding NextTabCommand}" />
+    <KeyBinding Key="Tab" Modifiers="Control+Shift" Command="{Binding PreviousTabCommand}" />
+    <KeyBinding Key="W" Modifiers="Control" Command="{Binding CloseTabCommand}" />
+  </ui:FluentWindow.InputBindings>
+
+  <Grid Background="{DynamicResource RV.Color.Background}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="{StaticResource RV.Size.TitleBar}" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- The icon sits over the sidebar column; the title starts where the session area starts. -->
+    <ui:TitleBar Grid.Row="0" Height="{StaticResource RV.Size.TitleBarHeight}" Padding="{StaticResource RV.TitleBar.Padding}"
+                 Title="{Binding Title}" FontFamily="{StaticResource RV.FontFamily}"
+                 AutomationProperties.AutomationId="TitleBar">
+      <ui:TitleBar.Icon>
+        <ui:ImageIcon Width="{StaticResource RV.Size.AppIcon}" Height="{StaticResource RV.Size.AppIcon}" Source="{StaticResource RV.AppIcon}" />
+      </ui:TitleBar.Icon>
+    </ui:TitleBar>
+
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="{StaticResource RV.Size.Sidebar}" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+
+      <shell:SidebarView x:Name="Sidebar" Grid.Column="0" />
+
+      <Border x:Name="SessionArea" Grid.Column="1"
+              Background="{DynamicResource RV.Color.SurfaceSubtle}"
+              BorderBrush="{DynamicResource RV.Color.Divider}"
+              BorderThickness="{StaticResource RV.Stroke.LeftTop}"
+              CornerRadius="{StaticResource RV.Radius.SessionArea}"
+              AutomationProperties.AutomationId="SessionArea">
+        <Grid>
+          <!-- The layout host (panes, tab strips, session views), set by the code-behind. -->
+          <ContentControl x:Name="SessionHost" Focusable="False" IsTabStop="False"
+                          Visibility="{Binding HasSessions, Converter={StaticResource BoolToVisibility}}" />
+          <shell:EmptyStateView Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVisibility}}" />
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</ui:FluentWindow>

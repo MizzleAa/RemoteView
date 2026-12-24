@@ -1,0 +1,81 @@
+<ui:FluentWindow x:Class="RemoteView.App.Views.Sessions.FloatingSessionWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:res="clr-namespace:RemoteView.App.Resources"
+                 xmlns:sessions="clr-namespace:RemoteView.App.Sessions"
+                 mc:Ignorable="d"
+                 d:DataContext="{d:DesignInstance Type=sessions:FloatingWindowViewModel}"
+                 Title="{Binding WindowTitle}"
+                 Width="{StaticResource RV.Floating.Width}"
+                 Height="{StaticResource RV.Floating.Height}"
+                 MinWidth="{StaticResource RV.Floating.MinWidth}"
+                 MinHeight="{StaticResource RV.Floating.MinHeight}"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="None"
+                 WindowCornerPreference="Round"
+                 WindowStartupLocation="Manual"
+                 FontFamily="{StaticResource RV.FontFamily}"
+                 Icon="/Assets/RemoteView.ico"
+                 AutomationProperties.AutomationId="FloatingWindow">
+  <!--
+    Detached session window (LY-07, DESIGN-SYSTEM §2.5): title bar 32 [icon · session name … merge · ⋯ · ─ □ ✕] over one
+    pane (tab strip + sessions, the same PaneView as the main window). No sidebar: the session actions are the ⋯ button.
+    No system backdrop (M0 V1): with Mica the GDI-drawn remote desktop lets the backdrop show through, so the root grid
+    paints the solid window background like the main window. Not owned by the main window: own taskbar button, can be
+    maximized on another monitor. Closing it sends its sessions back to the main window (still connected).
+  -->
+  <ui:FluentWindow.InputBindings>
+    <KeyBinding Key="OemPeriod" Modifiers="Control" Command="{Binding OpenSessionActionsCommand}" />
+    <KeyBinding Key="F11" Command="{Binding ToggleFullScreenCommand}" />
+    <KeyBinding Key="Tab" Modifiers="Control" Command="{Binding NextTabCommand}" />
+    <KeyBinding Key="Tab" Modifiers="Control+Shift" Command="{Binding PreviousTabCommand}" />
+    <KeyBinding Key="W" Modifiers="Control" Command="{Binding CloseTabCommand}" />
+  </ui:FluentWindow.InputBindings>
+
+  <Grid Background="{DynamicResource RV.Color.Background}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="{StaticResource RV.Size.TitleBar}" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <ui:TitleBar Grid.Row="0" Height="{StaticResource RV.Size.TitleBarHeight}" Padding="{StaticResource RV.TitleBar.Padding}"
+                 Title="{Binding Title}" FontFamily="{StaticResource RV.FontFamily}"
+                 AutomationProperties.AutomationId="FloatingWindow.TitleBar">
+      <ui:TitleBar.Icon>
+        <ui:ImageIcon Width="{StaticResource RV.Size.AppIcon}" Height="{StaticResource RV.Size.AppIcon}" Source="{StaticResource RV.AppIcon}" />
+      </ui:TitleBar.Icon>
+      <ui:TitleBar.TrailingContent>
+        <!-- The title bar treats its trailing content as client area: these buttons take clicks, the rest drags the window. -->
+        <StackPanel Margin="{StaticResource RV.Floating.CommandsMargin}" Orientation="Horizontal">
+          <ui:Button x:Name="MergeButton" Style="{StaticResource RV.Button.TitleBar}" Command="{Binding MergeCommand}"
+                     ToolTip="{x:Static res:Strings.Floating_Merge}"
+                     AutomationProperties.AutomationId="FloatingWindow.Merge"
+                     AutomationProperties.Name="{x:Static res:Strings.Floating_Merge}">
+            <ui:Button.Icon>
+              <ui:SymbolIcon Symbol="PictureInPictureExit16" />
+            </ui:Button.Icon>
+          </ui:Button>
+          <ui:Button x:Name="ActionsButton" Style="{StaticResource RV.Button.TitleBar}" Command="{Binding OpenSessionActionsCommand}"
+                     ToolTip="{x:Static res:Strings.Floating_SessionActionsToolTip}"
+                     AutomationProperties.AutomationId="FloatingWindow.SessionActions"
+                     AutomationProperties.Name="{x:Static res:Strings.Floating_SessionActions}"
+                     AutomationProperties.HelpText="Ctrl+.">
+            <ui:Button.Icon>
+              <ui:SymbolIcon Symbol="MoreHorizontal16" />
+            </ui:Button.Icon>
+          </ui:Button>
+        </StackPanel>
+      </ui:TitleBar.TrailingContent>
+    </ui:TitleBar>
+
+    <!-- The pane (set by the code-behind) on the session area layer, a hairline under the title bar. -->
+    <Border Grid.Row="1" Background="{DynamicResource RV.Color.SurfaceSubtle}"
+            BorderBrush="{DynamicResource RV.Color.Divider}" BorderThickness="{StaticResource RV.Stroke.Top}"
+            AutomationProperties.AutomationId="FloatingWindow.SessionArea">
+      <ContentControl x:Name="PaneHost" Focusable="False" IsTabStop="False" />
+    </Border>
+  </Grid>
+</ui:FluentWindow>

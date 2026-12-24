@@ -1,0 +1,177 @@
+<UserControl x:Class="RemoteView.App.Views.Modals.TailscaleDevicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:RemoteView.App.Controls"
+             xmlns:res="clr-namespace:RemoteView.App.Resources"
+             xmlns:vm="clr-namespace:RemoteView.App.ViewModels.Modals"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:TailscaleDevicesViewModel}">
+  <!--
+    'Tailscale 기기' (VP-02, S; DESIGN-SYSTEM §3.2 'Tailscale 기기 상세'): a ring while the check runs; then the devices
+    (OS icon · name · state dot and caption, "OS · IPv4" below; at most six rows high, the list scrolls) with '넣을 주소'
+    (기기 이름 · IP 주소) and the value that will be filled in — or, instead, why there is no list (icon · title · what
+    to do · the buttons that help). Enter and a double click choose ([선택], the modal's primary button).
+  -->
+  <UserControl.Resources>
+    <!-- The problem's icon (28): ✖ missing, ⚠ something to do, ○ nothing wrong but nothing to list. The state comes in through Tag. -->
+    <Style x:Key="ProblemIcon" TargetType="{x:Type ui:SymbolIcon}">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="{StaticResource RV.Size.StatusGlyph}" />
+      <Setter Property="Symbol" Value="Warning24" />
+      <Setter Property="Filled" Value="True" />
+      <Setter Property="Foreground" Value="{DynamicResource RV.Color.Status.Connecting}" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="{x:Static vm:RemoteAccessRowState.Missing}">
+          <Setter Property="Symbol" Value="ErrorCircle24" />
+          <Setter Property="Foreground" Value="{DynamicResource RV.Color.Status.Error}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="{x:Static vm:RemoteAccessRowState.Optional}">
+          <Setter Property="Symbol" Value="Circle24" />
+          <Setter Property="Filled" Value="False" />
+          <Setter Property="Foreground" Value="{DynamicResource RV.Color.TextSecondary}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- A device row: the list row look (fill and accent bar when selected), named for UI Automation by the device. -->
+    <Style x:Key="DeviceRow" BasedOn="{StaticResource RV.ListRow}" TargetType="ListBoxItem">
+      <Setter Property="AutomationProperties.AutomationId" Value="Modal.TailscaleDevices.Device" />
+      <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+      <Setter Property="AutomationProperties.ItemStatus" Value="{Binding StatusText}" />
+      <EventSetter Event="MouseDoubleClick" Handler="OnDeviceDoubleClick" />
+    </Style>
+  </UserControl.Resources>
+
+  <StackPanel>
+    <!-- While the check runs. -->
+    <StackPanel Margin="{StaticResource RV.Inset.L}" HorizontalAlignment="Center"
+                Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}">
+      <ui:ProgressRing Width="{StaticResource RV.Size.ProgressRing}" Height="{StaticResource RV.Size.ProgressRing}" IsIndeterminate="True" />
+      <TextBlock Margin="{StaticResource RV.Gap.Top.M}" HorizontalAlignment="Center" Style="{StaticResource RV.Type.BodySecondary}"
+                 Text="{x:Static res:Strings.TailscaleDevices_Loading}"
+                 AutomationProperties.AutomationId="Modal.TailscaleDevices.Loading" />
+    </StackPanel>
+
+    <!-- The devices. -->
+    <StackPanel Visibility="{Binding ShowsList, Converter={StaticResource BoolToVisibility}}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <controls:KeepAllText VerticalAlignment="Center" Style="{StaticResource RV.WrapCaption}" Text="{x:Static res:Strings.TailscaleDevices_Intro}" />
+        <ui:Button Grid.Column="1" Margin="{StaticResource RV.Gap.Left.M}" VerticalAlignment="Center" Style="{StaticResource RV.Button.Subtle}"
+                   Command="{Binding RecheckCommand}" Content="{x:Static res:Strings.RemoteAccess_Recheck}"
+                   AutomationProperties.AutomationId="Modal.TailscaleDevices.Recheck">
+          <ui:Button.Icon>
+            <ui:SymbolIcon Symbol="ArrowClockwise20" />
+          </ui:Button.Icon>
+        </ui:Button>
+      </Grid>
+
+      <Border Margin="{StaticResource RV.Gap.Top.M}" Padding="{StaticResource RV.Card.TightPadding}" Style="{StaticResource RV.Card}">
+        <!-- Typing finds a device by its name (a row's ToString() is its log-safe shape, review fix n2). -->
+        <ListBox x:Name="DeviceList" MaxHeight="{StaticResource RV.Size.DeviceListMaxHeight}" controls:ModalFocus.IsInitial="True"
+                 Style="{StaticResource RV.List}" ItemContainerStyle="{StaticResource DeviceRow}"
+                 TextSearch.TextPath="Name"
+                 ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
+                 AutomationProperties.AutomationId="Modal.TailscaleDevices.List"
+                 AutomationProperties.Name="{x:Static res:Strings.TailscaleDevices_Title}">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="{x:Type vm:TailscaleDeviceRow}">
+              <Grid Margin="{StaticResource RV.Device.RowPadding}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <ui:SymbolIcon VerticalAlignment="Center" FontSize="{StaticResource RV.Size.Icon}" Foreground="{DynamicResource RV.Color.TextSecondary}">
+                  <ui:SymbolIcon.Style>
+                    <Style TargetType="{x:Type ui:SymbolIcon}">
+                      <Setter Property="Symbol" Value="Desktop16" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsMobile}" Value="True">
+                          <Setter Property="Symbol" Value="Phone16" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </ui:SymbolIcon.Style>
+                </ui:SymbolIcon>
+                <TextBlock Grid.Column="1" Margin="{StaticResource RV.Gap.Left.S}" VerticalAlignment="Center"
+                           Style="{StaticResource RV.Type.Body}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Column="2" Margin="{StaticResource RV.Gap.Left.S}" VerticalAlignment="Center" Orientation="Horizontal">
+                  <controls:StatusDot VerticalAlignment="Center" State="{Binding DotState}" />
+                  <TextBlock Margin="{StaticResource RV.Gap.Left.XS}" VerticalAlignment="Center" Style="{StaticResource RV.Type.Caption}" Text="{Binding StatusText}" />
+                </StackPanel>
+                <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="{StaticResource RV.Gap.Left.S}"
+                           Style="{StaticResource RV.Type.Caption}" Text="{Binding DetailText}" TextTrimming="CharacterEllipsis" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+
+      <!-- 넣을 주소: the device's name or its IP, and the value the field gets. -->
+      <TextBlock Margin="{StaticResource RV.Gap.Top.L}" Style="{StaticResource RV.FormLabel}" Text="{x:Static res:Strings.TailscaleDevices_AddressKind}" />
+      <controls:ChoiceGroup Orientation="Horizontal"
+                            AutomationProperties.Name="{x:Static res:Strings.TailscaleDevices_AddressKind}"
+                            AutomationProperties.AutomationId="Modal.TailscaleDevices.AddressKind">
+        <RadioButton GroupName="TailscaleAddressKind" Style="{StaticResource RV.Radio}" Content="{x:Static res:Strings.TailscaleDevices_KindName}"
+                     IsChecked="{Binding AddressKind, Converter={StaticResource EqualsToBoolean}, ConverterParameter={x:Static vm:TailscaleAddressKind.Name}}"
+                     IsEnabled="{Binding CanUseName}"
+                     AutomationProperties.AutomationId="Modal.TailscaleDevices.AddressKind.Name" />
+        <RadioButton GroupName="TailscaleAddressKind" Style="{StaticResource RV.Radio}" Content="{x:Static res:Strings.TailscaleDevices_KindIp}"
+                     IsChecked="{Binding AddressKind, Converter={StaticResource EqualsToBoolean}, ConverterParameter={x:Static vm:TailscaleAddressKind.Ip}}"
+                     IsEnabled="{Binding CanUseIp}"
+                     AutomationProperties.AutomationId="Modal.TailscaleDevices.AddressKind.Ip" />
+      </controls:ChoiceGroup>
+      <TextBlock Margin="{StaticResource RV.Gap.Top.XS}" Style="{StaticResource RV.Type.Caption}" Foreground="{DynamicResource RV.Color.TextPrimary}"
+                 Text="{Binding AddressPreview}" TextTrimming="CharacterEllipsis"
+                 AutomationProperties.AutomationId="Modal.TailscaleDevices.AddressPreview" />
+      <controls:KeepAllText Margin="{StaticResource RV.Gap.Top.XS}" Style="{StaticResource RV.WrapCaption}" Text="{Binding AddressNote}"
+                            Visibility="{Binding AddressNote, Converter={StaticResource NotEmptyToVisibility}}"
+                            AutomationProperties.AutomationId="Modal.TailscaleDevices.AddressNote" />
+    </StackPanel>
+
+    <!-- Why there is no list, and what helps. -->
+    <StackPanel Margin="{StaticResource RV.Inset.L}" HorizontalAlignment="Center"
+                Visibility="{Binding ShowsProblem, Converter={StaticResource BoolToVisibility}}">
+      <ui:SymbolIcon Style="{StaticResource ProblemIcon}" Tag="{Binding ProblemState}" />
+      <TextBlock Margin="{StaticResource RV.Gap.Top.M}" HorizontalAlignment="Center" Style="{StaticResource RV.Type.Subtitle}"
+                 Text="{Binding ProblemTitle}" TextAlignment="Center" TextWrapping="Wrap"
+                 AutomationProperties.AutomationId="Modal.TailscaleDevices.Problem" />
+      <controls:KeepAllText Margin="{StaticResource RV.Gap.Top.XS}" HorizontalAlignment="Center" TextAlignment="Center"
+                            Style="{StaticResource RV.WrapCaption}" Text="{Binding ProblemDetail}"
+                            AutomationProperties.AutomationId="Modal.TailscaleDevices.ProblemDetail" />
+      <StackPanel x:Name="ProblemButtons" Margin="{StaticResource RV.Gap.Top.L}" HorizontalAlignment="Center" Orientation="Horizontal">
+        <ui:Button Margin="{StaticResource RV.Gap.Sides.XS}" Style="{StaticResource RV.Button.Secondary}"
+                   Command="{Binding OpenTailscaleCommand}" Content="{x:Static res:Strings.RemoteAccess_OpenTailscale}"
+                   Visibility="{Binding ShowsOpenTailscale, Converter={StaticResource BoolToVisibility}}"
+                   AutomationProperties.AutomationId="Modal.TailscaleDevices.Open" />
+        <ui:Button Margin="{StaticResource RV.Gap.Sides.XS}" Style="{StaticResource RV.Button.Secondary}"
+                   Command="{Binding OpenDownloadCommand}" Content="{x:Static res:Strings.Components_Download}"
+                   Visibility="{Binding ShowsDownload, Converter={StaticResource BoolToVisibility}}"
+                   AutomationProperties.AutomationId="Modal.TailscaleDevices.Download">
+          <ui:Button.Icon>
+            <ui:SymbolIcon Symbol="Open16" />
+          </ui:Button.Icon>
+        </ui:Button>
+        <ui:Button Margin="{StaticResource RV.Gap.Sides.XS}" Style="{StaticResource RV.Button.Secondary}"
+                   Command="{Binding OpenGuideCommand}" Content="{x:Static res:Strings.RemoteAccess_Guide}"
+                   Visibility="{Binding ShowsGuide, Converter={StaticResource BoolToVisibility}}"
+                   AutomationProperties.AutomationId="Modal.TailscaleDevices.Guide" />
+        <ui:Button Margin="{StaticResource RV.Gap.Sides.XS}" Style="{StaticResource RV.Button.Secondary}"
+                   Command="{Binding RecheckCommand}" Content="{x:Static res:Strings.RemoteAccess_Recheck}"
+                   Visibility="{Binding ShowsProblemRecheck, Converter={StaticResource BoolToVisibility}}"
+                   AutomationProperties.AutomationId="Modal.TailscaleDevices.Recheck" />
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,106 @@
+<UserControl x:Class="RemoteView.App.Views.Modals.BackupListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:RemoteView.App.Controls"
+             xmlns:res="clr-namespace:RemoteView.App.Resources"
+             xmlns:vm="clr-namespace:RemoteView.App.ViewModels.Modals"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:BackupListViewModel}">
+  <!--
+    Settings → 백업 (CM-11): title and hint with [복원] on the right, a notice when the connection file could not be read,
+    then the backups newest first (saved at · what it holds · size). A backup that cannot be read shows a warning glyph and
+    cannot be restored.
+  -->
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <TextBlock VerticalAlignment="Center" Style="{StaticResource RV.SectionTitle}" Text="{x:Static res:Strings.Settings_Section_Backups}" />
+      <controls:KeepAllText Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource RV.WrapCaption}" Text="{x:Static res:Strings.Backups_Hint}" />
+      <ui:Button Grid.Column="1" Margin="{StaticResource RV.Gap.Left.M}" VerticalAlignment="Center" Style="{StaticResource RV.Button.Subtle}"
+                 Command="{Binding RestoreCommand}" Content="{x:Static res:Strings.Backups_Restore}"
+                 AutomationProperties.AutomationId="Modal.Settings.Backups.Restore">
+        <ui:Button.Icon>
+          <ui:SymbolIcon Symbol="ArrowCounterclockwise20" />
+        </ui:Button.Icon>
+      </ui:Button>
+    </Grid>
+
+    <Border Grid.Row="1" Margin="{StaticResource RV.Gap.Top.M}" Style="{StaticResource RV.Notice}"
+            Visibility="{Binding ShowsReadOnlyNotice, Converter={StaticResource BoolToVisibility}}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <ui:SymbolIcon Margin="{StaticResource RV.Gap.Right.S}" VerticalAlignment="Top" FontSize="{StaticResource RV.Size.Icon}"
+                       Foreground="{DynamicResource RV.Color.Status.Connecting}" Symbol="Warning16" Filled="True" />
+        <controls:KeepAllText Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource RV.WrapCaption}"
+                              TextElement.Foreground="{DynamicResource RV.Color.TextPrimary}"
+                              Text="{x:Static res:Strings.Backups_ReadOnlyNotice}"
+                              AutomationProperties.AutomationId="Modal.Settings.Backups.ReadOnly" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="2" Margin="{StaticResource RV.Gap.Top.L}">
+      <ListBox Style="{StaticResource RV.List}" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}"
+               AutomationProperties.AutomationId="Modal.Settings.Backups.List"
+               AutomationProperties.Name="{x:Static res:Strings.Settings_Section_Backups}">
+        <ListBox.ItemContainerStyle>
+          <Style BasedOn="{StaticResource RV.ListRow}" TargetType="ListBoxItem">
+            <Setter Property="AutomationProperties.Name" Value="{Binding AutomationName}" />
+          </Style>
+        </ListBox.ItemContainerStyle>
+        <ListBox.ItemTemplate>
+          <DataTemplate DataType="{x:Type vm:BackupRow}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <ui:SymbolIcon x:Name="Glyph" VerticalAlignment="Center" FontSize="{StaticResource RV.Size.Icon}"
+                             Foreground="{DynamicResource RV.Color.TextSecondary}" Symbol="History16" />
+              <TextBlock Grid.Column="1" Margin="{StaticResource RV.Gap.Left.M}" VerticalAlignment="Center"
+                         Style="{StaticResource RV.Type.Body}" Text="{Binding Time}" />
+              <TextBlock Grid.Column="2" Margin="{StaticResource RV.Gap.Left.XL}" VerticalAlignment="Center"
+                         Style="{StaticResource RV.Type.Caption}" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="3" Margin="{StaticResource RV.Row.TrailingMargin}" VerticalAlignment="Center"
+                         Style="{StaticResource RV.Type.Caption}" Text="{Binding Size}" />
+            </Grid>
+            <DataTemplate.Triggers>
+              <DataTrigger Binding="{Binding CanRestore}" Value="False">
+                <Setter TargetName="Glyph" Property="Symbol" Value="Warning16" />
+                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource RV.Color.Status.Connecting}" />
+              </DataTrigger>
+            </DataTemplate.Triggers>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}"
+                  AutomationProperties.AutomationId="Modal.Settings.Backups.Empty">
+        <TextBlock HorizontalAlignment="Center" Style="{StaticResource RV.Type.BodyStrong}" Text="{x:Static res:Strings.Backups_Empty}" />
+        <TextBlock Margin="{StaticResource RV.Gap.Top.XS}" HorizontalAlignment="Center" Style="{StaticResource RV.Type.Caption}"
+                   Text="{x:Static res:Strings.Backups_EmptyHint}" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</UserControl>

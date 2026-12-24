@@ -1,0 +1,22 @@
+{
+  "Version": "1.0.0-rvtest",
+  "TUN": false,
+  "BackendState": "Stopped",
+  "AuthURL": "",
+  "Self": {
+    "HostName": "RV-TEST-A",
+    "DNSName": "rv-test-a.tailnet-test.ts.net.",
+    "OS": "windows",
+    "TailscaleIPs": [
+      "100.64.0.11"
+    ],
+    "Online": false
+  },
+  "MagicDNSSuffix": "tailnet-test.ts.net",
+  "CurrentTailnet": {
+    "Name": "rv-test-user@example.invalid",
+    "MagicDNSSuffix": "tailnet-test.ts.net",
+    "MagicDNSEnabled": false
+  },
+  "Peer": {}
+}

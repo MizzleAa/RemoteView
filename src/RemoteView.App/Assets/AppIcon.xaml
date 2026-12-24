@@ -1,0 +1,33 @@
+<!--
+  App icon (vector). The single source of the icon: the title bar uses this drawing, and scripts/make-icon.ps1
+  renders it into Assets/RemoteView.ico (exe, taskbar, Alt+Tab). Brand colors are fixed on purpose (not theme tokens).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <DrawingImage x:Key="RV.AppIcon">
+    <DrawingImage.Drawing>
+      <DrawingGroup>
+        <!-- Tile: rounded square with a soft blue diagonal gradient. -->
+        <GeometryDrawing Geometry="M56,8 H200 A48,48 0 0 1 248,56 V200 A48,48 0 0 1 200,248 H56 A48,48 0 0 1 8,200 V56 A48,48 0 0 1 56,8 Z">
+          <GeometryDrawing.Brush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+              <GradientStop Offset="0" Color="#FF3AA0FF" />
+              <GradientStop Offset="1" Color="#FF0B5CD6" />
+            </LinearGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <!-- Screen: left pane filled (the active session), right pane open: tabs and split view in one glyph. -->
+        <GeometryDrawing Brush="#59FFFFFF" Geometry="M70,70 H128 V168 H70 A6,6 0 0 1 64,162 V76 A6,6 0 0 1 70,70 Z" />
+        <GeometryDrawing Geometry="M74,62 H182 A16,16 0 0 1 198,78 V160 A16,16 0 0 1 182,176 H74 A16,16 0 0 1 58,160 V78 A16,16 0 0 1 74,62 Z M128,62 V176">
+          <GeometryDrawing.Pen>
+            <Pen Brush="#FFFFFFFF" Thickness="14" LineJoin="Round" StartLineCap="Round" EndLineCap="Round" />
+          </GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <!-- Stand. -->
+        <GeometryDrawing Brush="#FFFFFFFF" Geometry="M100,192 H156 A7,7 0 0 1 156,206 H100 A7,7 0 0 1 100,192 Z" />
+      </DrawingGroup>
+    </DrawingImage.Drawing>
+  </DrawingImage>
+
+</ResourceDictionary>

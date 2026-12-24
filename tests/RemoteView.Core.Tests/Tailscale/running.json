@@ -1,0 +1,170 @@
+{
+  "Version": "1.0.0-rvtest",
+  "TUN": true,
+  "BackendState": "Running",
+  "HaveNodeKey": true,
+  "AuthURL": "",
+  "TailscaleIPs": [
+    "100.64.0.11",
+    "fd7a:115c:a1e0::b"
+  ],
+  "Self": {
+    "ID": "rv-test-id-self",
+    "PublicKey": "nodekey:0000000000000000000000000000000000000000000000000000000000000001",
+    "HostName": "RV-TEST-A",
+    "DNSName": "rv-test-a.tailnet-test.ts.net.",
+    "OS": "windows",
+    "UserID": 1,
+    "TailscaleIPs": [
+      "100.64.0.11",
+      "fd7a:115c:a1e0::b"
+    ],
+    "Addrs": [
+      "192.0.2.10:41641"
+    ],
+    "CurAddr": "",
+    "Relay": "rv-test-relay",
+    "RxBytes": 0,
+    "TxBytes": 0,
+    "Created": "2026-12-01T00:00:00Z",
+    "LastWrite": "0001-01-01T00:00:00Z",
+    "LastSeen": "0001-01-01T00:00:00Z",
+    "LastHandshake": "0001-01-01T00:00:00Z",
+    "Online": true,
+    "ExitNode": false,
+    "ExitNodeOption": false,
+    "Active": false,
+    "PeerAPIURL": [
+      "http://100.64.0.11:40000"
+    ],
+    "Capabilities": [
+      "rv-test-capability"
+    ],
+    "CapMap": {
+      "rv-test-capability": null
+    },
+    "InNetworkMap": true,
+    "InMagicSock": false,
+    "InEngine": false,
+    "KeyExpiry": "2027-06-01T00:00:00Z"
+  },
+  "Health": [],
+  "MagicDNSSuffix": "tailnet-test.ts.net",
+  "CurrentTailnet": {
+    "Name": "rv-test-user@example.invalid",
+    "MagicDNSSuffix": "tailnet-test.ts.net",
+    "MagicDNSEnabled": true
+  },
+  "CertDomains": [
+    "rv-test-a.tailnet-test.ts.net"
+  ],
+  "Peer": {
+    "nodekey:0000000000000000000000000000000000000000000000000000000000000002": {
+      "ID": "rv-test-id-b",
+      "PublicKey": "nodekey:0000000000000000000000000000000000000000000000000000000000000002",
+      "HostName": "RV-TEST-B",
+      "DNSName": "rv-test-b.tailnet-test.ts.net.",
+      "OS": "windows",
+      "UserID": 1,
+      "TailscaleIPs": [
+        "100.64.0.12",
+        "fd7a:115c:a1e0::c"
+      ],
+      "Addrs": [
+        "192.0.2.20:41641"
+      ],
+      "CurAddr": "192.0.2.20:41641",
+      "Relay": "rv-test-relay",
+      "RxBytes": 1024,
+      "TxBytes": 2048,
+      "Created": "2026-12-01T00:00:00Z",
+      "LastWrite": "2026-12-21T09:00:00Z",
+      "LastSeen": "0001-01-01T00:00:00Z",
+      "LastHandshake": "2026-12-21T09:00:00Z",
+      "Online": true,
+      "ExitNode": false,
+      "ExitNodeOption": false,
+      "Active": true,
+      "PeerAPIURL": [
+        "http://100.64.0.12:40000"
+      ],
+      "InNetworkMap": true,
+      "InMagicSock": true,
+      "InEngine": true,
+      "KeyExpiry": "2027-06-01T00:00:00Z"
+    },
+    "nodekey:0000000000000000000000000000000000000000000000000000000000000003": {
+      "ID": "rv-test-id-phone",
+      "PublicKey": "nodekey:0000000000000000000000000000000000000000000000000000000000000003",
+      "HostName": "localhost",
+      "DNSName": "rv-test-phone.tailnet-test.ts.net.",
+      "OS": "android",
+      "UserID": 1,
+      "TailscaleIPs": [
+        "fd7a:115c:a1e0::d",
+        "100.64.0.13"
+      ],
+      "Addrs": null,
+      "CurAddr": "",
+      "Relay": "rv-test-relay",
+      "LastSeen": "2026-12-20T10:15:00.123456789Z",
+      "Online": false,
+      "Active": false,
+      "KeyExpiry": "2027-06-01T00:00:00Z"
+    },
+    "nodekey:0000000000000000000000000000000000000000000000000000000000000004": {
+      "ID": "rv-test-id-linux",
+      "PublicKey": "nodekey:0000000000000000000000000000000000000000000000000000000000000004",
+      "HostName": "rv-test-linux",
+      "DNSName": "rv-test-linux.tailnet-test.ts.net.",
+      "OS": "linux",
+      "UserID": 1,
+      "TailscaleIPs": [
+        "100.64.0.14",
+        "fd7a:115c:a1e0::e"
+      ],
+      "LastSeen": "0001-01-01T00:00:00Z",
+      "Online": true
+    },
+    "nodekey:0000000000000000000000000000000000000000000000000000000000000005": {
+      "ID": "rv-test-id-shared",
+      "PublicKey": "nodekey:0000000000000000000000000000000000000000000000000000000000000005",
+      "HostName": "rv-test-shared",
+      "DNSName": "rv-test-shared.other-tailnet-test.ts.net.",
+      "OS": "windows",
+      "UserID": 2,
+      "TailscaleIPs": [
+        "100.64.0.15"
+      ],
+      "Online": true,
+      "ShareeNode": true
+    },
+    "nodekey:0000000000000000000000000000000000000000000000000000000000000006": {
+      "ID": "rv-test-id-old",
+      "PublicKey": "nodekey:0000000000000000000000000000000000000000000000000000000000000006",
+      "HostName": "RV-TEST-OLD",
+      "DNSName": "rv-test-old.tailnet-test.ts.net.",
+      "OS": "windows",
+      "UserID": 1,
+      "TailscaleIPs": [
+        "100.64.0.16",
+        "fd7a:115c:a1e0::10"
+      ],
+      "LastSeen": "2026-11-30T23:00:00+09:00",
+      "Online": false,
+      "Expired": true,
+      "KeyExpiry": "2026-12-01T00:00:00Z"
+    }
+  },
+  "User": {
+    "1": {
+      "ID": 1,
+      "LoginName": "rv-test-user@example.invalid",
+      "DisplayName": "RV Test User",
+      "ProfilePicURL": "https://example.invalid/rv-test.png"
+    }
+  },
+  "ClientVersion": {
+    "RunningLatest": true
+  }
+}

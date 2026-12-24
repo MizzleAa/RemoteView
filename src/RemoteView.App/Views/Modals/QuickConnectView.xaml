@@ -1,0 +1,101 @@
+<UserControl x:Class="RemoteView.App.Views.Modals.QuickConnectView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:RemoteView.App.Controls"
+             xmlns:core="clr-namespace:RemoteView.Core.Services;assembly=RemoteView.Core"
+             xmlns:res="clr-namespace:RemoteView.App.Resources"
+             xmlns:vm="clr-namespace:RemoteView.App.ViewModels.Modals"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:QuickConnectViewModel}">
+  <!--
+    CM-06, GR-05 (S): one line — host[:port] or a Google Remote device link (its icon turns into the globe) — and Enter
+    connects. [클립보드의 링크 사용] sits on the label line when the clipboard held a device link (GR-04, it appears once
+    the clipboard was read after the modal showed); using it puts the caret at the end of the address. [Tailscale 기기]
+    follows it, always (VP-02, review fix m4 — without Tailscale its modal says how to install it): a picked device
+    fills the address, nothing connects. The user name
+    field opens on demand (not for a device link: the Google pages ask for everything). [Google 원격 장치 목록] opens
+    Google Remote without a link.
+  -->
+  <StackPanel>
+    <controls:FormField Hint="{Binding Hint}" Label="{x:Static res:Strings.QuickConnect_Address}">
+      <controls:FormField.Accessory>
+        <!-- [클립보드의 링크 사용] then [Tailscale 기기] (VP-02, always — review fix m4): both only fill the address. -->
+        <StackPanel Orientation="Horizontal">
+          <ui:Button Style="{StaticResource RV.Button.Link}" Command="{Binding UseClipboardLinkCommand}"
+                     Click="OnUseClipboardLinkClick"
+                     Content="{x:Static res:Strings.GoogleRemote_UseClipboardLink}"
+                     Visibility="{Binding ShowsClipboardOffer, Converter={StaticResource BoolToVisibility}}"
+                     AutomationProperties.AutomationId="Modal.QuickConnect.FromClipboard">
+            <ui:Button.Icon>
+              <ui:SymbolIcon Symbol="ClipboardPaste16" />
+            </ui:Button.Icon>
+          </ui:Button>
+          <ui:Button Style="{StaticResource RV.Button.Link}" Command="{Binding PickTailscaleDeviceCommand}"
+                     Content="{x:Static res:Strings.TailscaleDevices_Pick}"
+                     ToolTip="{x:Static res:Strings.TailscaleDevices_PickToolTip}"
+                     ToolTipService.InitialShowDelay="{StaticResource RV.ToolTip.Delay}"
+                     AutomationProperties.AutomationId="Modal.QuickConnect.PickTailscaleDevice">
+            <ui:Button.Icon>
+              <ui:SymbolIcon Symbol="Desktop16" />
+            </ui:Button.Icon>
+          </ui:Button>
+        </StackPanel>
+      </controls:FormField.Accessory>
+      <ui:TextBox x:Name="AddressBox" controls:ModalFocus.IsInitial="True"
+                  MaxLength="{x:Static core:GoogleRemoteLink.MaxTextLength}"
+                  PlaceholderText="{x:Static res:Strings.QuickConnect_AddressPlaceholder}"
+                  Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}"
+                  AutomationProperties.AutomationId="Modal.QuickConnect.Address">
+        <ui:TextBox.Icon>
+          <!-- A host (RDP), or a Google Remote device link (GR-05). -->
+          <ui:SymbolIcon>
+            <ui:SymbolIcon.Style>
+              <Style TargetType="{x:Type ui:SymbolIcon}">
+                <Setter Property="Symbol" Value="Desktop16" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsDeviceLink}" Value="True">
+                    <Setter Property="Symbol" Value="Globe16" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </ui:SymbolIcon.Style>
+          </ui:SymbolIcon>
+        </ui:TextBox.Icon>
+      </ui:TextBox>
+    </controls:FormField>
+
+    <!-- A device link has no user name. -->
+    <Border Visibility="{Binding IsDeviceLink, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+      <controls:FormField Label="{x:Static res:Strings.QuickConnect_UserName}"
+                          Visibility="{Binding IsUserNameVisible, Converter={StaticResource BoolToVisibility}}">
+        <ui:TextBox x:Name="UserNameBox" Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}"
+                    AutomationProperties.AutomationId="Modal.QuickConnect.UserName" />
+      </controls:FormField>
+    </Border>
+
+    <!-- The other ways: a user name for the Windows prompt (host addresses only), the Google Remote device list. -->
+    <StackPanel Orientation="Horizontal">
+      <Border Visibility="{Binding IsDeviceLink, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+        <ui:Button Margin="{StaticResource RV.Gap.Right.S}" Style="{StaticResource RV.Button.Link}"
+                   Command="{Binding ShowUserNameCommand}"
+                   Content="{x:Static res:Strings.QuickConnect_AddUserName}"
+                   Visibility="{Binding IsUserNameVisible, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"
+                   AutomationProperties.AutomationId="Modal.QuickConnect.AddUserName">
+          <ui:Button.Icon>
+            <ui:SymbolIcon Symbol="Person16" />
+          </ui:Button.Icon>
+        </ui:Button>
+      </Border>
+      <ui:Button Style="{StaticResource RV.Button.Link}" Command="{Binding OpenDeviceListCommand}"
+                 Content="{x:Static res:Strings.QuickConnect_GoogleDeviceList}"
+                 AutomationProperties.AutomationId="Modal.QuickConnect.GoogleDeviceList">
+        <ui:Button.Icon>
+          <ui:SymbolIcon Symbol="Globe16" />
+        </ui:Button.Icon>
+      </ui:Button>
+    </StackPanel>
+  </StackPanel>
+</UserControl>
