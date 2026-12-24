@@ -9,13 +9,16 @@
   - 같은 날 UI 테스트가 찾은 결함을 고쳤다: 새 RDP 연결의 Tab 순서, 단어 중간에서 갈리던 폼 안내, 설정 '외부 접속'의 본문이 머리글과 겹치던 것(작업 로그 '2026-12-24 — UI 테스트가 찾은 결함 수정')
   - 코드는 GitHub에 있다: <https://github.com/MizzleAa/RemoteView>(**공개 저장소**). 회사 주소, 실제 서버 정보, 개발 PC의 상태, 화면 캡처는 넣지 않는다. `.mcp.json`과 `artifacts/`는 제외했다
   - 다음 작업 후보(사용자가 고른다)
-    - M5: mstsc의 나머지 기능(다중 모니터, 드라이브 선택, 게이트웨이, 관리 세션)
     - SH-06 단일 인스턴스(M6): 두 개를 같이 띄우면 연결 목록을 서로 덮어쓴다('알려진 위험')
+    - M5: mstsc의 나머지 기능(다중 모니터, 드라이브 선택, 게이트웨이, 관리 세션)
+    - Google 원격 장치 목록의 남은 Minor 3건(GR.md §9.7 끝)
 - 검증 (2026-12-24 16:38)
   - `verify.ps1 -Mode Full` 통과
     - 단위 테스트 3,346개: Core 1189, App 1292, Infrastructure 538, Rdp 303, UI 테스트의 입력 보호 장치 24
     - 포맷 검사
     - UI 테스트 63개: App 54, Rdp 9
+  - 리뷰 승인(Blocker·Major 0, Minor 3·Nit 1을 남김)
+  - 게시: `artifacts\publish\RemoteView.App.exe`(2026-12-24 16:58, 30개 파일, 11.1MB). M8과 12-24 변경이 들어 있다. 시작과 정상 종료를 확인했다.
   - 실서버 RDP 회귀 테스트는 2026-12-20 04:33이 마지막이다(통과). M8과 12-24 변경 뒤에는 돌리지 않았다. 사용자가 원격으로 일하는 중이라 같은 서버의 세션이 끊길 수 있다.
 - 남은 사용자 QA (우선순위 순, [TESTING.md](TESTING.md) §5.4)
   1. Google 계정과 **이 PC가 아닌** PC의 CRD 호스트: QA-41, QA-44
@@ -906,3 +909,19 @@
   4. Nit — 안내 둘째 줄에 한 단어만 남음(`session-google-external` "닫힙니다.", `session-tailscale-stopped` "누르세요."). RDP 연결 중 화면에서 [취소]가 나타날 때 문구가 28px 위로 움직인다(`Views/Sessions/SessionView.xaml:207–210`). 설정 '정보'의 제품 설명이 RDP만 말한다
 - 미검증: 실제 Tailscale·두 집 PC(QA-50–54), 실제 Google 계정과 CRD 호스트(QA-40–44), 150% 배율(QA-17). `MainWindow`가 앞으로 나오는 뷰 코드(§9.7)는 QA-41 6b로만 본다. `RealServerTests`는 새 도우미로 옮기고 컴파일만 했다
 - 결정 필요: 예전 방식의 실패 화면 12장(`artifacts/screenshots/failure-*.png`, 12-18–12-20)은 주 모니터 전체를 찍은 것이라 다른 앱의 내용이 들어 있을 수 있다. 열지 않았고 지우지도 않았다
+
+### 2026-12-24 — UI 테스트가 찾은 결함 수정, 리뷰, 게시, GitHub 첫 푸시 (오케스트레이터)
+
+- 고친 것(App. 문서 먼저: DESIGN-SYSTEM §2.3·§3.2·§3.3)
+  - **폼의 Tab 순서**(위 항목의 결함 1): `RV.FormField` 틀에서 입력 칸을 레이블 줄의 링크보다 먼저 둔다. 이제 이름 → 호스트 → [Tailscale 기기] → 포트다. 링크가 있는 여섯 곳이 함께 고쳐졌다
+  - 폼 안내·오류(`RV.FormHint`·`RV.FormError`)가 단어 단위로 줄을 바꾼다(`KeepAllText`)
+  - 설정 '외부 접속'·'Google 원격': 머리와 본문 사이 간격의 절반을 스크롤 밖에 둔다. 전에는 내린 본문이 머리의 안내와 겹쳐 보였다
+  - 세션 상태 화면: 버튼이 없을 때도 버튼 줄의 자리를 비워 둔다. 연결을 시작할 때 문구가 28 튀지 않는다
+  - 설정 '정보'의 제품 설명에 Google 원격을 더했다
+- 확인했고 고칠 것이 없던 것: 다른 RemoteView에서 끌어온 탭(위 항목의 의심). 저장소 밖 실험으로 확인했다. 보내는 쪽은 `DV_E_TYMED`로 실패하고, 받는 쪽의 `DataObject.GetData`는 어떤 실패든 null을 돌려준다. 그래서 예외 없이 거절된다
+- 남긴 Nit: 안내 둘째 줄에 한 단어만 남는 두 화면(`session-google-external`, `session-tailscale-stopped`), 폼 틀의 검증 오류 문구를 화면에서 보는 UI 테스트 없음
+- 테스트: App `FormFieldStyleTests`(3)를 더했다. `SessionStatusButtonTests`에 버튼 줄 자리, UI `KeyboardFlowTests`에 링크와 포트까지의 순서, UI `RemoteAccessTests`에 머리와 본문의 간격 단언을 더했다
+- verify: `-Mode Full` 통과(16:29–16:38, 단위 3,346, 포맷, UI 63). 바뀐 화면의 스냅샷을 열어 보았다
+- 리뷰(rv-reviewer): 이 항목과 '2회차 재리뷰의 남은 Minor·Nit 반영' 항목이 대상이다. 승인(Blocker·Major 0). Minor 3은 GR.md §9.7 끝에 적었다
+- 게시: Release, framework-dependent. 보이지 않는 별도 데스크톱과 임시 데이터 폴더로 켜서 확인했다(창이 뜨기까지 1.1초, 종료 코드 0, 경고·오류 로그 0). 실제 서버 연결은 확인하지 않았다
+- GitHub: 사용자가 만든 공개 저장소에 처음 올렸다. 저장소 전용 키로 푸시한다. 올리기 전에 문서에서 개발 PC의 상태를 뺐고, 새로 받은 폴더에서 빌드와 단위 테스트가 통과함을 확인했다. `.gitattributes`로 줄 끝을 LF로 고정했다

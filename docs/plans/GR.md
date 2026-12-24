@@ -855,3 +855,10 @@ App만 고쳤다. Core·Infrastructure·Rdp와 저장 형식은 그대로다. §
   - `WebViewSessionTests.NewWindow_OtherCrdPage_TakesNoTurn_TheNextRequestStillOpens`(2초 차례)
   - `LayoutServiceFloatingTests.AddSession_IntoAGivenPane_OpensThere_AndMakesItActive`, `FocusedSessionTests`(N1의 뷰 쪽 고르기), `ConnectionEditorGoogleRemoteTests.DeviceUrlHint_ExistingConnection_IsShort`(N5)
   - UI 테스트는 고치지 않았다. 실제 페이지의 키보드 포커스와 창 활성은 QA-41 6a·6b로 본다.
+- **리뷰에서 남은 Minor 셋**(2026-12-24, rv-reviewer 승인 — Blocker·Major 0). 모두 장치 목록에서 장치를 Ctrl+클릭하는 경로이고, 실제로 일어나는지는 QA-41 6a로 확인해야 한다. RDP와 일괄 연결은 해당하지 않는다.
+  1. **기다림(`_awaited`)이 너무 쉽게 풀린다.** 새 탭의 "여는 중" 화면을 한 번 더 클릭하거나(습관적인 더블클릭), 새 탭이 열리는 동안 다른 창을 클릭했다가 돌아오면 기다림이 풀린다. 그러면 가려진 장치 목록이 키보드를 가진 것으로 보여 새 탭이 양보하고, PIN이 보이지 않는 장치 목록으로 갈 수 있다. 새 탭이 배경에서 실패했을 때도 돌아오면 장치 목록이 오류 화면을 덮을 수 있다.
+     - 방향: '새 탭이 덮은 원본'을 따로 기억해, 새 탭이 보이고 원본이 가려진 동안에는 원본의 포커스를 없는 것으로 본다. QA-41 6a에 위 두 단계를 더한다.
+  2. **메인 창을 앞으로 가져올 때 사용자가 아직 기다리는지 다시 보지 않는다**(`MainWindow.BringToFront`). UI 스레드가 잠깐 막힌 사이 장치를 Ctrl+클릭하고 바로 다른 탭에 입력하면, 늦게 실행된 요청이 메인 창을 앞으로 가져와 입력이 다른 세션으로 갈 수 있다.
+     - 방향: 실행 직전에 활성 세션이 아직 메인 창에 있는지 본다. 요청한 창이 활성일 때만 창을 부른다.
+  3. **보이는 앱 안 페이지는 Windows가 포커스를 되돌려도 클릭으로 처리된다**(`PaneView.OnSessionAreaGotFocus`). 메인 창에 다른 Google 원격 화면이 함께 보이면 그쪽이 포커스를 받아 기다림이 풀릴 수 있다. WebView2의 `GotFocus`는 클릭이 아니라 포커스를 얻을 때마다 난다.
+     - 방향: 마우스 버튼이 눌린 상태가 아닌 `GotFocus`로는 기다림을 풀지 않는다.
